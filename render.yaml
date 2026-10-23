@@ -1,0 +1,41 @@
+# WATCHTEC — Render Blueprint (static site, no build step)
+# Deploy: Render Dashboard → New + → Blueprint → pick this repo → Apply.
+# Static sites are always free on Render: global CDN, automatic TLS, auto-deploy on push.
+services:
+  - type: web
+    name: watchtec
+    runtime: static
+    staticPublishPath: .
+    # no buildCommand: the repo IS the site. If Render insists on one, use:
+    # buildCommand: echo "static site, nothing to build"
+    autoDeployTrigger: commit
+    headers:
+      # --- security ---
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src https: http: data: blob:; media-src https: http: blob:; connect-src https: http:; frame-src https://archive.org https://*.archive.org; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'; upgrade-insecure-requests"
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: no-referrer
+      - path: /*
+        name: Permissions-Policy
+        value: "geolocation=(), microphone=(), camera=(), payment=(), usb=()"
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=31536000; includeSubDomains; preload
+      # --- always serve the newest app shell, cache the small assets ---
+      - path: /index.html
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+      - path: /
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate
+      - path: /manifest.webmanifest
+        name: Cache-Control
+        value: public, max-age=86400
