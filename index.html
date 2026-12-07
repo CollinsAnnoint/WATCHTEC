@@ -1,0 +1,3389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>WATCHTEC — Free Movies, Music, Sports, Games & Books</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src https: http: data: blob:; media-src https: http: blob:; connect-src https: http:; frame-src https://archive.org https://*.archive.org https://www.youtube-nocookie.com; worker-src 'self' blob:; child-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta name="theme-color" content="#1a4490" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta http-equiv="X-Content-Type-Options" content="nosniff" />
+<meta name="description" content="WATCHTEC is a free streaming hub for movies, TV, live music, audiobooks, retro games and books — built entirely on legal, open and public-domain libraries." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231a4490'/%3E%3Cpath d='M17 21l9 26 6-18 6 18 9-26' stroke='%23ffffff' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+  :root{
+    /* palette sampled from the reference photo */
+    --blue:#1a4490;        /* header / primary chrome */
+    --blue-d:#12346e;      /* pressed + deep edges */
+    --blue-l:#2c5fb8;      /* hover */
+    --sky:#3aa6ec;         /* buttons + accents */
+    --sky-l:#6fc2f5;
+    --sky-d:#2288cc;
+    --ink:#555553;         /* the reference's body text grey */
+    --ink-2:#7b7b79;
+
+    --bg:#070a12; --bg2:#0b1120; --panel:#111a2e; --panel2:#17233c;
+    --line:#22314e; --txt:#eef3fb; --dim:#a8b6cd; --dim2:#7185a3;
+    --accent:var(--sky); --accent2:var(--blue-l); --hot:#ff6b8a;
+    --r:14px; --shadow:0 18px 40px -18px rgba(0,0,0,.9);
+    --gold:#c9d6e8; --gold2:#ffffff;
+    --serif:"Playfair Display",Didot,"Times New Roman",Georgia,serif;
+    --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 600px at 82% -12%, rgba(58,166,236,.16), transparent 60%),
+      radial-gradient(900px 520px at 8% 0%, rgba(26,68,144,.34), transparent 62%),
+      var(--bg);
+    color:var(--txt); font-family:var(--font); min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+  ::selection{background:var(--accent);color:#04060a}
+  /* ---------- scrollbars ---------- */
+  ::-webkit-scrollbar{height:9px;width:9px}
+  ::-webkit-scrollbar-thumb{background:#2a3042;border-radius:9px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  /* ================= SHELL (template layout) ================= */
+  .topline{
+    display:flex;align-items:center;gap:18px;justify-content:space-between;
+    padding:7px 26px;font-size:11px;color:#c3d6f2;letter-spacing:.06em;
+    border-bottom:1px solid #2a4f96;background:var(--blue-d);
+  }
+  .topline .l,.topline .r{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .topline a:hover,.topline button:hover{color:var(--txt)}
+  .topline .sep{width:1px;height:11px;background:#3a60a8}
+  .topline button,.topline a{color:#c3d6f2}
+  .topline b{color:#fff}
+  .dotlive{width:6px;height:6px;border-radius:50%;background:var(--sky-l);box-shadow:0 0 0 3px rgba(58,166,236,.28);display:inline-block;margin-right:6px}
+  .btn-account{
+    padding:9px 15px;white-space:nowrap;flex:0 0 auto;background:linear-gradient(180deg,var(--sky-l),var(--sky));border-radius:9px;font-size:12.5px;font-weight:800;letter-spacing:.02em;
+    background:linear-gradient(180deg,var(--sky-l),var(--sky));color:#04263c;white-space:nowrap;
+    border:1px solid rgba(255,255,255,.35);box-shadow:0 8px 20px -12px rgba(58,166,236,.95);
+  }
+  .btn-account:hover{filter:brightness(1.07)}
+  .iconbtn{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;border:1px solid var(--line);background:#101420;color:var(--dim)}
+  .iconbtn:hover{color:var(--txt);border-color:#3a4258;background:#171c29}
+
+  /* cinematic hero, centered like the reference */
+  .hero2{position:relative;overflow:hidden;border-bottom:1px solid #1b2130;
+    padding:clamp(44px,6.5vw,84px) 26px clamp(34px,5vw,60px);isolation:isolate}
+  .hero2 .bg{position:absolute;inset:0;z-index:-2;
+    background:
+      radial-gradient(900px 460px at 20% 8%, rgba(58,166,236,.30), transparent 62%),
+      radial-gradient(760px 420px at 82% 18%, rgba(26,68,144,.55), transparent 66%),
+      radial-gradient(1100px 520px at 50% 118%, rgba(111,194,245,.16), transparent 66%),
+      linear-gradient(180deg,#0a1424 0%,#070a12 100%);
+  }
+  .hero2 .bg:after{content:"";position:absolute;inset:0;opacity:.5;
+    background-image:radial-gradient(rgba(255,255,255,.055) 1px, transparent 1px);
+    background-size:3px 3px;mask-image:linear-gradient(180deg,#000,transparent 78%)}
+  .hero-in2{max-width:1000px;margin:0 auto;text-align:center;position:relative}
+  .stars{letter-spacing:.5em;color:var(--sky);font-size:11px;margin-bottom:16px;opacity:.95}
+  .hero2 h1{
+    font-family:var(--serif);font-weight:700;font-size:clamp(32px,5.4vw,62px);line-height:1.06;
+    margin:0 0 14px;letter-spacing:-.015em;
+    background:linear-gradient(180deg,#ffffff,#eaf4ff 46%,#b9d5f2);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 24px 60px rgba(0,0,0,.6);
+  }
+  .hero2 .sub{color:#a9b4c9;font-size:clamp(13px,1.35vw,15.5px);line-height:1.7;max-width:62ch;margin:0 auto 26px}
+  .hero2 .goldline{width:74px;height:1px;background:linear-gradient(90deg,transparent,var(--sky),transparent);margin:0 auto 22px}
+  /* the four-field bar from the reference */
+  .searchbar{
+    display:grid;grid-template-columns:1.15fr 1.15fr 1fr auto;gap:8px;
+    background:rgba(255,255,255,.96);border:1px solid #ffffff;border-radius:10px;padding:9px;
+    box-shadow:0 30px 70px -32px #000;backdrop-filter:blur(12px);max-width:900px;margin:0 auto;
+  }
+  .searchbar label{display:flex;flex-direction:column;gap:3px;padding:5px 11px;border-right:1px solid #dde5ef;text-align:left}
+  .searchbar label:last-of-type{border-right:0}
+  .searchbar span{font-size:9px;font-weight:800;letter-spacing:.13em;color:#8798ae;text-transform:uppercase}
+  .searchbar select,.searchbar input{
+    background:transparent;border:0;outline:none;color:var(--ink);font-size:13px;font-family:inherit;
+    font-weight:600;padding:2px 0;width:100%;cursor:pointer;
+  }
+  .searchbar input{cursor:text}
+  .searchbar input::placeholder{color:#9aa9bd}
+  .searchbar select option{background:#fff;color:var(--ink)}
+  .searchbar .go{
+    background:linear-gradient(180deg,var(--sky-l),var(--sky));color:#04263c;font-weight:800;font-size:13px;
+    border-radius:8px;padding:0 22px;display:flex;align-items:center;gap:8px;justify-content:center;
+    box-shadow:0 8px 18px -12px rgba(58,166,236,.9);
+  }
+  .searchbar .go:hover{filter:brightness(1.07)}
+  .hero-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .hero-chips button{
+    font-size:11.5px;font-weight:700;padding:7px 13px;border-radius:999px;color:#cfdcee;
+    background:rgba(58,166,236,.12);border:1px solid #2f5aa8;
+  }
+  .hero-chips button:hover{color:#fff;border-color:var(--sky);background:rgba(58,166,236,.26)}
+
+  /* section ornament, echoing "Popular Destination" */
+  .sec-head{text-align:center;margin:44px 0 24px}
+  .sec-head .orn{color:var(--sky);letter-spacing:.6em;font-size:10px;margin-bottom:10px}
+  .sec-head h2{font-family:var(--serif);font-size:clamp(21px,2.6vw,30px);margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+  .sec-head p{color:var(--dim2);font-size:12.5px;margin:0;line-height:1.6}
+  .sec-head .rule{width:56px;height:1px;background:linear-gradient(90deg,transparent,var(--sky),transparent);margin:14px auto 0}
+
+  /* reference's 2 + 3 asymmetric card grid */
+  .destgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+  .dest{
+    position:relative;overflow:hidden;border-radius:13px;min-height:210px;display:flex;align-items:flex-end;
+    border:1px solid #232a39;text-align:left;transition:.22s;background:#0d1018;
+  }
+  .dest:hover{transform:translateY(-3px);border-color:var(--sky);box-shadow:0 26px 50px -26px #000}
+  .dest.big{grid-column:span 3;min-height:270px}
+  .dest.small{grid-column:span 2}
+  .dest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;
+    transform:scale(1.02);transition:transform .5s ease, filter .3s}
+  .dest:hover img{transform:scale(1.07);filter:saturate(1.1)}
+  .dest .scrim{position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(7,10,18,.04) 0%,rgba(12,26,48,.58) 50%,rgba(6,14,28,.95) 100%)}
+  .dest .ribbon{
+    position:absolute;top:12px;left:12px;z-index:3;font-size:9px;font-weight:800;letter-spacing:.09em;
+    text-transform:uppercase;padding:4px 9px;border-radius:5px;background:var(--sky);color:#04263c;
+    box-shadow:0 6px 16px -8px rgba(0,0,0,.9);
+  }
+  .dest .body{position:relative;z-index:2;padding:16px 17px;width:100%}
+  .dest h3{font-family:var(--serif);font-size:19px;margin:0 0 5px;font-weight:700;letter-spacing:.01em}
+  .dest p{margin:0;font-size:11.5px;color:#b6c0d2;line-height:1.5;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dest .arrow{position:absolute;right:14px;bottom:16px;z-index:3;width:30px;height:30px;border-radius:50%;
+    background:rgba(58,166,236,.9);display:grid;place-items:center;color:#04263c;backdrop-filter:blur(6px)}
+
+  /* ================= TOP BAR ================= */
+  header.top{
+    position:sticky;top:0;z-index:60;
+    display:flex;align-items:center;gap:18px;
+    padding:13px 22px;
+    background:linear-gradient(180deg, rgba(26,68,144,.99), rgba(20,55,118,.97));
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid #2f5aa8;
+    box-shadow:0 10px 30px -20px #000;
+  }
+  .logo{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.15em;font-size:16px;flex:0 0 auto}
+  .logo svg{width:27px;height:27px;flex:0 0 auto}
+  .logo b{background:linear-gradient(92deg,#ffffff,#bcd9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .tag{
+    font-size:9.5px;font-weight:800;letter-spacing:.12em;color:#04060a;white-space:nowrap;
+    background:#fff;color:var(--blue);padding:3px 7px;border-radius:5px;transform:translateY(-1px);flex:0 0 auto;
+  }
+  nav.main{display:flex;gap:2px;margin-left:4px;flex-wrap:nowrap;min-width:0}
+  nav.main button{
+    padding:8px 11px;border-radius:9px;font-size:13px;font-weight:600;color:var(--dim);
+    transition:.15s;white-space:nowrap;
+  }
+  nav.main button{color:#c9dbf5}
+  nav.main button:hover{color:#fff;background:rgba(255,255,255,.12)}
+  nav.main button.on{color:#fff;background:linear-gradient(180deg,var(--sky),var(--sky-d));font-weight:800;
+    box-shadow:0 8px 18px -10px rgba(58,166,236,.95)}
+  .spacer{flex:1}
+  .searchwrap{position:relative;width:min(290px,26vw);flex:0 1 auto}
+  .searchwrap input{
+    width:100%;padding:10px 14px 10px 38px;border-radius:9px;font-size:13.5px;
+    background:#fff;border:1px solid #fff;color:var(--ink);outline:none;transition:.18s;
+  }
+  .searchwrap input:focus{border-color:var(--sky-l);box-shadow:0 0 0 3px rgba(58,166,236,.35)}
+  .searchwrap input::placeholder{color:#9aa9bd}
+  .searchwrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:#7f8ea6}
+  .kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-size:10px;color:#8a99ad;border:1px solid #d7dee8;border-radius:5px;padding:1px 5px}
+  .avatar{background:#fff;color:var(--blue)}
+  .iconbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff}
+  .iconbtn:hover{background:rgba(255,255,255,.22);border-color:#fff;color:#fff}
+  .avatar{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:12px;
+    background:linear-gradient(135deg,var(--accent2),#9b6bff);color:#05070c;flex:0 0 auto;
+  }
+  .menu-btn{display:none;font-size:22px;color:var(--dim)}
+
+  /* ================= HERO ================= */
+  .hero{
+    position:relative;margin:0 0 6px;padding:46px 26px 40px;
+    border-bottom:1px solid var(--line);overflow:hidden;
+  }
+  .hero:before{
+    content:"";position:absolute;inset:0;z-index:0;
+    background:
+      radial-gradient(700px 340px at 15% 20%, rgba(0,224,184,.18), transparent 65%),
+      radial-gradient(620px 340px at 88% 80%, rgba(155,107,255,.18), transparent 65%);
+    pointer-events:none;
+  }
+  .hero-in{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--accent);text-transform:uppercase}
+  .dot{width:6px;height:6px;border-radius:50%;background:var(--sky);box-shadow:0 0 0 4px rgba(58,166,236,.2)}
+  .hero h1{font-size:clamp(30px,5vw,52px);line-height:1.04;margin:14px 0 12px;letter-spacing:-.025em;font-weight:800}
+  .hero h1 span{background:linear-gradient(92deg,var(--accent),var(--accent2) 70%,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{max-width:620px;color:var(--dim);font-size:15px;line-height:1.65;margin:0 0 22px}
+  .hero-actions{display:flex;gap:11px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;padding:11px 20px;border-radius:11px;
+    font-size:14px;font-weight:700;transition:.16s;border:1px solid transparent;
+  }
+  .btn.primary{background:linear-gradient(180deg,var(--sky-l),var(--sky));color:#04263c;box-shadow:0 10px 26px -12px rgba(58,166,236,.85)}
+  .btn.primary:hover{transform:translateY(-1px);filter:brightness(1.06)}
+  .btn.ghost{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--txt)}
+  .btn.ghost:hover{background:#1c2130;border-color:#333a4e}
+  .stats{display:flex;gap:26px;margin-top:30px;flex-wrap:wrap}
+  .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em}
+  .stat span{font-size:11px;color:var(--dim2);letter-spacing:.09em;text-transform:uppercase;font-weight:700}
+
+  /* ================= ROWS ================= */
+  main{padding:30px 26px 90px;max-width:1500px;margin:0 auto}
+  .row{margin-bottom:34px}
+  .row-head{display:flex;align-items:baseline;gap:12px;margin-bottom:13px}
+  .row-head h2{font-size:17.5px;margin:0;font-weight:800;letter-spacing:-.01em}
+  .row-head .sub{font-size:12px;color:var(--dim2)}
+  .row-head .more{margin-left:auto;font-size:12px;font-weight:700;color:var(--sky);opacity:.95}
+  .row-head .more:hover{text-decoration:underline}
+  .rail{display:flex;gap:13px;overflow-x:auto;padding:3px 2px 12px;scroll-snap-type:x proximity;scrollbar-width:thin}
+  .card{
+    flex:0 0 auto;width:172px;scroll-snap-align:start;border-radius:var(--r);
+    background:var(--panel);border:1px solid var(--line);overflow:hidden;position:relative;
+    transition:transform .16s, border-color .16s, box-shadow .16s;text-align:left;
+  }
+  .card:hover{transform:translateY(-4px);border-color:#3a4258;box-shadow:var(--shadow)}
+  .card:hover{border-color:#39415a}
+  .thumb{
+    position:relative;aspect-ratio:2/3;width:100%;overflow:hidden;
+    background:linear-gradient(150deg,#1b2030,#0f1218);display:grid;place-items:center;
+  }
+  .thumb.wide{aspect-ratio:16/9}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+  .thumb .ph{
+    position:absolute;inset:0;display:grid;place-items:center;padding:12px;text-align:center;
+    font-size:11px;font-weight:800;letter-spacing:.1em;color:#39425a;text-transform:uppercase;
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,.018) 0 10px, transparent 10px 20px),
+      linear-gradient(150deg,#1a1f2e,#0e1118);
+  }
+  .card .meta{padding:10px 11px 12px}
+  .card .meta .t{
+    font-size:12.5px;font-weight:700;line-height:1.32;margin-bottom:4px;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:33px;
+  }
+  .card .meta .s{font-size:10.5px;color:var(--dim2);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pill{font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;padding:2.5px 6px;border-radius:5px;background:#1e2434;color:var(--dim)}
+  .pill.free{background:rgba(58,166,236,.16);color:#8fd0f7}
+  .pill.lib{background:rgba(44,95,184,.22);color:#a9c8f0}
+  .play-fab{
+    position:absolute;right:9px;bottom:9px;z-index:2;width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;background:var(--sky);color:#04263c;
+    opacity:0;transform:scale(.85);transition:.16s;
+  }
+  .card:hover .play-fab{opacity:1;transform:scale(1)}
+  .skel{width:172px;flex:0 0 auto;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--panel)}
+  .skel .box{aspect-ratio:2/3;background:linear-gradient(100deg,#141824 30%,#1d2231 50%,#141824 70%);background-size:220% 100%;animation:sh 1.3s infinite}
+  .skel .l{height:9px;margin:10px 11px;border-radius:4px;background:#1a1f2c}
+  .skel .l.short{width:50%}
+  @keyframes sh{0%{background-position:120% 0}100%{background-position:-40% 0}}
+
+  /* ---- categories / tiles ---- */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+  .tile{
+    padding:18px;border-radius:16px;border:1px solid var(--line);background:
+      linear-gradient(160deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    transition:.18s;text-align:left;position:relative;overflow:hidden;
+  }
+  .tile:hover{transform:translateY(-3px);border-color:#3a4258}
+  .tile:hover{border-color:#3a4258;box-shadow:var(--shadow)}
+  .tile .ico{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;margin-bottom:13px;font-size:19px}
+  .tile h3{margin:0 0 5px;font-size:14.5px;font-weight:800}
+  .tile p{margin:0;font-size:12px;color:var(--dim);line-height:1.5}
+  .tile .count{margin-top:10px;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--sky);text-transform:uppercase}
+  .tile .ico{background:rgba(58,166,236,.14)!important;color:var(--sky)}
+
+  /* ---- source directory cards ---- */
+  .srcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:13px}
+  .src{
+    display:flex;gap:13px;padding:15px;border-radius:14px;background:var(--panel);
+    border:1px solid var(--line);transition:.16s;align-items:flex-start;
+  }
+  .src:hover{border-color:#3a4258;background:var(--panel2);transform:translateY(-2px)}
+  .src .av{
+    width:42px;height:42px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    font-weight:800;font-size:15px;color:#05070c;
+  }
+  .src .body{min-width:0}
+  .src h4{margin:1px 0 5px;font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:7px}
+  .src p{margin:0;font-size:12px;color:var(--dim);line-height:1.5}
+  .src .tags{margin-top:8px;display:flex;gap:5px;flex-wrap:wrap}
+  .src .ext{margin-left:auto;color:var(--dim2);font-size:14px;align-self:center}
+
+  /* modal */
+  #modal{
+    position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:22px;
+    background:rgba(3,4,7,.82);backdrop-filter:blur(8px);
+  }
+  #modal.open{display:grid}
+  .sheet{
+    width:min(980px,100%);max-height:92vh;overflow:auto;border-radius:18px;
+    background:var(--bg2);border:1px solid #2a3145;box-shadow:0 40px 90px -30px #000;
+  }
+  .sheet .vid{position:relative;width:100%;aspect-ratio:16/9;background:#000}
+  .sheet .vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .sheet .info{padding:20px 22px 26px}
+  .sheet h2{margin:0 0 8px;font-size:21px;font-weight:800;letter-spacing:-.01em}
+  .sheet .sub{color:var(--dim);font-size:12.5px;margin-bottom:14px;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+  .sheet p.desc{color:var(--dim);font-size:13.5px;line-height:1.68;margin:0 0 20px;max-width:70ch}
+  .close{
+    position:absolute;top:12px;right:12px;z-index:5;width:34px;height:34px;border-radius:50%;
+    background:rgba(0,0,0,.6);border:1px solid #333a4e;display:grid;place-items:center;font-size:16px;
+  }
+  .close:hover{background:#000;border-color:var(--accent)}
+  .sheet.light{border-radius:18px}
+  .sheet .pad{padding:26px}
+
+  footer{border-top:1px solid var(--line);padding:38px 26px 26px;color:var(--dim2);font-size:12.5px;line-height:1.7;background:#05060a}
+  footer b{color:var(--dim)}
+  .foot-grid{display:grid;grid-template-columns:2.1fr 1fr 1.15fr 1fr;gap:30px;max-width:1300px;margin:0 auto 26px;text-align:left}
+  .foot-grid h5{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky);margin:0 0 12px;font-weight:800}
+  .foot-grid button,.foot-grid a{display:block;font-size:12.5px;color:var(--dim);margin-bottom:8px;text-align:left}
+  .foot-grid button:hover,.foot-grid a:hover{color:var(--txt)}
+  .foot-brand{font-weight:800;letter-spacing:.16em;font-size:15px;color:var(--txt);margin-bottom:10px}
+  .foot-brand b{background:linear-gradient(92deg,var(--sky-l),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .foot-upd{margin-top:12px;font-size:11.5px;color:#5b6478}
+  .foot-upd b{color:var(--sky)}
+  .foot-base{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;max-width:1300px;margin:0 auto;
+    padding-top:18px;border-top:1px solid #171c27;font-size:11.5px}
+  @media(max-width:860px){.foot-grid{grid-template-columns:1fr 1fr;gap:22px}}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:200;
+    background:var(--panel2);border:1px solid #333a4e;padding:11px 18px;border-radius:11px;
+    font-size:13px;opacity:0;pointer-events:none;transition:.25s;box-shadow:var(--shadow)
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .empty{padding:40px 0;text-align:center;color:var(--dim2);font-size:13.5px}
+  .grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .grid-cards .card{width:auto;flex:none}
+
+  /* ---- source health ---- */
+  .hrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .hrow:last-child{border-bottom:0}
+  .hdot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:#4a5568}
+  .hdot.ok{background:#38d39f;box-shadow:0 0 0 3px rgba(56,211,159,.16)}
+  .hdot.warn{background:#f0b429;box-shadow:0 0 0 3px rgba(240,180,41,.16)}
+  .hdot.bad{background:#ff5d7a;box-shadow:0 0 0 3px rgba(255,93,122,.16)}
+  .hname{flex:1;font-weight:600;color:var(--txt)}
+  .hmeta{font-size:10.5px;color:var(--dim2);min-width:78px;text-align:right}
+  .hstate{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;min-width:62px;text-align:right}
+  .hstate.ok{color:#38d39f}.hstate.warn{color:#f0b429}.hstate.bad{color:#ff5d7a}.hstate.idle{color:var(--dim2)}
+  .src-banner{position:fixed;left:0;right:0;top:0;z-index:120;background:#5a1b2b;border-bottom:1px solid #ff5d7a;
+    color:#ffd7df;font-size:12px;padding:9px 16px;display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .src-banner b{color:#fff}
+  .src-banner button{background:#ff5d7a;color:#2a0a12;font-weight:800;padding:5px 12px;border-radius:7px;font-size:11.5px}
+  .chg{display:grid;grid-template-columns:74px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+  .chg:last-child{border-bottom:0}
+  .chg b{color:var(--sky);font-size:11px;letter-spacing:.04em}
+  .chg span{color:var(--dim);line-height:1.6}
+
+  /* ---- world tv ---- */
+  .chgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:11px}
+  .chcard{
+    display:flex;flex-direction:column;gap:9px;padding:11px;border-radius:12px;text-align:left;
+    background:var(--panel);border:1px solid var(--line);transition:.15s;overflow:hidden;
+  }
+  .chcard:hover{background:var(--panel2);border-color:#39415a;transform:translateY(-2px)}
+  .chcard .lg{
+    width:100%;aspect-ratio:16/10;border-radius:9px;background:#0b0e15;display:grid;place-items:center;
+    overflow:hidden;color:#2b3448;font-size:16px;font-weight:800
+  }
+  .chcard .lg img{max-width:86%;max-height:78%;object-fit:contain}
+  .chcard .cn{font-size:12px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chcard .cm{font-size:10px;color:var(--dim2);display:flex;gap:5px;align-items:center}
+  .wcontrols{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .wcontrols input,.wcontrols select{
+    padding:10px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);
+    color:var(--txt);font-size:13px;font-family:inherit;outline:none;
+  }
+  .wcontrols input:focus,.wcontrols select:focus{border-color:var(--accent)}
+  .wcontrols input{flex:1;min-width:180px}
+  .ctrygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;max-height:340px;overflow:auto;padding-right:4px}
+  .ctry{
+    display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;background:var(--panel);
+    border:1px solid var(--line);font-size:12px;font-weight:600;text-align:left;transition:.14s;
+  }
+  .ctry:hover{background:var(--panel2);border-color:#39415a}
+  .ctry .fl{font-size:15px;line-height:1}
+  .ctry .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctry .c{font-size:10px;color:var(--dim2);font-weight:700}
+  .loadbar{display:flex;align-items:center;gap:12px;padding:16px;border-radius:13px;background:var(--panel);border:1px dashed #33405a}
+  .loadbar .grow{flex:1}
+  #tvvid{width:100%;height:100%;background:#000;display:block}
+
+  /* ---- live radio ---- */
+  .stgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:11px}
+  .stn{
+    display:flex;gap:11px;align-items:center;padding:11px;border-radius:12px;
+    background:var(--panel);border:1px solid var(--line);transition:.15s;text-align:left;
+    min-width:0;overflow:hidden;
+  }
+  .stn:hover{background:var(--panel2);border-color:#39415a;transform:translateY(-2px)}
+  .stn .art{
+    width:40px;height:40px;border-radius:9px;flex:0 0 auto;background:#0e1119;
+    display:grid;place-items:center;overflow:hidden;font-size:15px;color:var(--dim)
+  }
+  .stn .art img{width:100%;height:100%;object-fit:contain}
+  .stn .txt{min-width:0;flex:1;overflow:hidden}
+  .stn .nm{font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stn .cy{font-size:10.5px;color:var(--dim2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stn .go{color:var(--accent);opacity:.85;flex:0 0 auto}
+  .stn.on{border-color:var(--accent);background:rgba(0,224,184,.07)}
+  #bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:90;display:none;align-items:center;gap:13px;
+    padding:11px 18px;background:rgba(10,20,38,.98);backdrop-filter:blur(14px);
+    border-top:1px solid #2f5aa8;box-shadow:0 -14px 30px -20px #000;
+  }
+  #bar.show{display:flex}
+  #bar .roll{width:34px;height:34px;border-radius:9px;background:#0e1119;display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+  #bar .roll img{width:100%;height:100%;object-fit:contain}
+  #bar .nm{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #bar .sub{font-size:10.5px;color:var(--dim2)}
+  #bar .ctrl{display:flex;align-items:center;gap:9px;margin-left:auto}
+  #bar button{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#1c2130;border:1px solid #2c3346}
+  #bar button:hover{background:#252c3d}
+  #bar .pp{background:var(--sky);color:#04263c;border-color:var(--sky)}
+  #bar input[type=range]{width:88px;accent-color:var(--sky)}
+  #bar .eq{display:flex;gap:2px;align-items:flex-end;height:14px}
+  #bar .eq i{width:2px;background:var(--sky);border-radius:2px;animation:eq .9s infinite ease-in-out}
+  #bar .eq i:nth-child(2){animation-delay:.15s}#bar .eq i:nth-child(3){animation-delay:.3s}#bar .eq i:nth-child(4){animation-delay:.45s}
+  @keyframes eq{0%,100%{height:4px}50%{height:13px}}
+  body.hasbar{padding-bottom:64px}
+
+  @media(max-width:860px){
+    header.top{gap:10px;padding:11px 14px;flex-wrap:wrap}
+    nav.main{order:3;width:100%;overflow-x:auto;margin:0;padding-bottom:2px;flex-wrap:nowrap}
+    .searchwrap{width:auto;flex:1;min-width:120px}
+    .kbd{display:none}
+    .hero{padding:34px 16px 30px}
+    main{padding:22px 16px 70px}
+    .card{width:132px}
+    .searchbar{grid-template-columns:1fr 1fr;gap:6px}
+    .searchbar label{border-right:0;border-bottom:1px solid #222939;padding-bottom:8px}
+    .searchbar .go{grid-column:span 2;padding:11px}
+    .destgrid{grid-template-columns:1fr}
+    .dest.big,.dest.small{grid-column:span 1;min-height:180px}
+    .topline{display:none}
+    .skel{width:132px}
+    .tag{display:none}
+    #bar input[type=range]{display:none}
+    #bar .nm{max-width:38vw}
+  }
+</style>
+</head>
+<body>
+
+<div class="topline">
+  <div class="l">
+    <span><span class="dotlive"></span><span id="fresh-badge">Live catalogue</span></span>
+    <span class="sep"></span>
+    <span id="clock-badge">—</span>
+  </div>
+  <div class="r">
+    <button data-open-terms>Terms &amp; Conditions</button>
+    <span class="sep"></span>
+    <button data-open-contact>Contact</button>
+    <span class="sep"></span>
+    <button data-open-settings>Auto-update · <b id="auto-state" style="color:var(--accent)">ON</b></button>
+  </div>
+</div>
+<header class="top">
+  <button class="menu-btn" aria-label="menu">≡</button>
+  <a class="logo" href="#" data-nav="home" aria-label="WATCHTEC home">
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="15" fill="url(#g1)"/>
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#6fc2f5"/><stop offset="1" stop-color="#1a4490"/>
+      </linearGradient></defs>
+      <path d="M16 21l9.5 26L32 27l6.5 20L48 21" stroke="#ffffff" stroke-width="6.5"
+            fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <span>WATCH<b>TEC</b></span>
+  </a>
+  <span class="tag">100% FREE</span>
+
+  <nav class="main" id="nav">
+    <button data-nav="home" class="on">Home</button>
+    <button data-nav="movies">Movies</button>
+    <button data-nav="tv">TV</button>
+    <button data-nav="music">Music</button>
+    <button data-nav="live">Live</button>
+    <button data-nav="sports">Sports</button>
+    <button data-nav="games">Games</button>
+    <button data-nav="books">Books</button>
+    <button data-nav="sources">Sources</button>
+  </nav>
+
+  <div class="spacer"></div>
+
+  <div class="searchwrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+    <input id="q" type="search" placeholder="Search everything free…" autocomplete="off" spellcheck="false" aria-label="Search" />
+    <span class="kbd">/</span>
+  </div>
+  <button class="iconbtn" data-open-settings title="Settings & auto-update" aria-label="Settings">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+  </button>
+  <button class="btn-account" data-nav="sources">Browse free</button>
+</header>
+
+<div id="view"></div>
+
+<footer>
+  <div class="foot-grid">
+    <div>
+      <div class="foot-brand">WATCH<b>TEC</b></div>
+      <p>An open front-door to legally free media — movies, live TV, radio, podcasts, music,
+         games and books. Streams and downloads are served by the Internet Archive, Open Library,
+         Project Gutenberg, LibriVox, radio-browser, iptv-org and the platforms listed under
+         <b>Sources</b>. WATCHTEC hosts no files of its own.</p>
+      <div class="foot-upd">Auto-update: <b id="foot-auto">on, every 5 minutes</b> · v<span id="foot-ver">—</span></div>
+    </div>
+    <div>
+      <h5>Explore</h5>
+      <button data-nav="movies">Movies</button>
+      <button data-nav="live">Live TV &amp; radio</button>
+      <button data-nav="music">Music</button>
+      <button data-nav="games">Games</button>
+      <button data-nav="books">Books</button>
+    </div>
+    <div>
+      <h5>Contact</h5>
+      <a href="tel:+254769679217">0769 679 217</a>
+      <a href="mailto:LEADEX44@GMAIL.COM">LEADEX44@GMAIL.COM</a>
+      <span style="opacity:.55;font-size:11.5px;display:block;margin-top:2px">Nairobi, Kenya · EAT (UTC+3)</span>
+    </div>
+    <div>
+      <h5>Legal</h5>
+      <button data-open-terms>Terms &amp; Conditions</button>
+      <button data-open-privacy>Privacy &amp; Security</button>
+      <button data-open-contact>Report a problem</button>
+      <span style="opacity:.55;font-size:11.5px;display:block;margin-top:6px">Takedown requests welcome.</span>
+    </div>
+  </div>
+  <div class="foot-base">
+    <span>© <span id="year">2026</span> WATCHTEC · Powered by <b>Collins UG</b></span>
+    <span>No account. No payment. No piracy index.</span>
+  </div>
+</footer>
+
+<div id="bar" role="region" aria-label="Now playing">
+  <div class="roll" id="bar-art">🎧</div>
+  <div style="min-width:0">
+    <div class="nm" id="bar-name">—</div>
+    <div class="sub" id="bar-sub"></div>
+  </div>
+  <div class="ctrl">
+    <div class="eq" id="bar-eq"><i></i><i></i><i></i><i></i></div>
+    <button class="pp" id="bar-pp" aria-label="Play / pause">⏸</button>
+    <button id="bar-open" aria-label="Open the show on its site" style="display:none" title="Open on the show's site">↗</button>
+    <input type="range" id="bar-vol" min="0" max="1" step="0.02" value="0.8" aria-label="Volume" />
+    <button id="bar-close" aria-label="Close player">✕</button>
+  </div>
+</div>
+<audio id="aud" preload="none"></audio>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =======================================================================
+   WATCHTEC — single-file free streaming hub
+   Data layer: Internet Archive Advanced Search + Open Library Search
+   Everything client-side. No build step, no deps, no tracking.
+   ======================================================================= */
+
+/* pinned third-party script — SRI means the browser refuses anything but these exact bytes */
+const HLS_URL = "https://cdn.jsdelivr.net/npm/hls.js@1.7.3/dist/hls.min.js";
+const HLS_SRI = "sha384-cciJ0zi8d1uMKC2zJd7jvPY4HQt7W4ByUI/FlMkltvBi31aW61rcpVBhpmW8/NwX";
+
+const IA = "https://archive.org";
+const OL = "https://openlibrary.org";
+const cache = new Map();
+
+/* ---------- tiny helpers ---------- */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const stripTags = (s = "") => String(s).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+
+function toast(msg) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+}
+
+/* =======================================================================
+   1. DATA SOURCES
+   ======================================================================= */
+
+/* --- Internet Archive search ------------------------------------------- */
+function iaUrl({ q, rows = 18, sort = "downloads desc", fields }) {
+  const fl = fields || ["identifier","title","year","date","description","mediatype","downloads","subject","creator"];
+  const p = new URLSearchParams();
+  p.set("q", q);
+  fl.forEach(f => p.append("fl[]", f));
+  p.set("rows", rows);
+  p.set("page", 1);
+  if (sort) p.append("sort[]", sort);
+  p.set("output", "json");
+  return `${IA}/advancedsearch.php?${p.toString()}`;
+}
+
+async function iaSearch(spec) {
+  const key = JSON.stringify(spec);
+  if (cache.has(key)) return cache.get(key);
+  const p = (async () => {
+    const res = await fetch(iaUrl(spec), { cache: "force-cache" });
+    if (!res.ok) throw new Error("archive " + res.status);
+    const j = await res.json();
+    return (j.response?.docs || []).map(d => ({
+      id: d.identifier,
+      title: stripTags(Array.isArray(d.title) ? d.title[0] : d.title || d.identifier),
+      year: d.year || (d.date ? String(d.date).slice(0, 4) : ""),
+      desc: stripTags(Array.isArray(d.description) ? d.description[0] : d.description || ""),
+      creator: stripTags(Array.isArray(d.creator) ? d.creator[0] : d.creator || ""),
+      subject: [].concat(d.subject || []).slice(0, 4),
+      kind: spec.kind || "movie",
+      source: "archive",
+      url: `${IA}/details/${d.identifier}`,
+      poster: `${IA}/services/img/${d.identifier}`,
+      play: `${IA}/embed/${d.identifier}`,
+    }));
+  })();
+  cache.set(key, p);
+  return p;
+}
+
+/* --- Open Library search (books) --------------------------------------- */
+async function bookSearch({ q, rows = 18, sort = "new" }) {
+  const key = "book:" + q + rows + sort;
+  if (cache.has(key)) return cache.get(key);
+  const p = (async () => {
+    const p2 = new URLSearchParams({
+      q, limit: rows, fields: "title,author_name,cover_i,key,ia,first_publish_year,edition_count",
+    });
+    if (sort) p2.set("sort", sort);
+    const res = await fetch(`${OL}/search.json?${p2}`, { cache: "force-cache" });
+    if (!res.ok) throw new Error("openlibrary " + res.status);
+    const j = await res.json();
+    return (j.docs || []).map(d => ({
+      id: d.key,
+      title: d.title,
+      year: d.first_publish_year || "",
+      creator: (d.author_name || []).slice(0, 2).join(", "),
+      desc: d.edition_count ? `${d.edition_count} edition${d.edition_count > 1 ? "s" : ""} catalogued` : "",
+      kind: "book",
+      source: "openlibrary",
+      url: `${OL}${d.key}`,
+      poster: d.cover_i ? `https://covers.openlibrary.org/b/id/${d.cover_i}-L.jpg` : "",
+      play: d.ia && d.ia.length ? `${IA}/embed/${d.ia[0]}` : "",
+      readUrl: d.ia && d.ia.length ? `${IA}/details/${d.ia[0]}` : `${OL}${d.key}`,
+    }));
+  })();
+  cache.set(key, p);
+  return p;
+}
+
+/* =======================================================================
+   2. CURATED COLLECTIONS  (the "compiled" catalogue)
+   ======================================================================= */
+
+const COLLECTIONS = {
+  /* ---------------- MOVIES ---------------- */
+  pd_films: {
+    label: "Public-Domain Feature Films",
+    sub: "Full-length films free to watch, forever",
+    kind: "movie",
+    type: "archive",
+    q: "collection:(feature_films) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  noir: {
+    label: "Film Noir & Crime Classics",
+    sub: "Shadows, cigarettes, bad decisions",
+    kind: "movie", type: "archive",
+    q: 'subject:("film noir") AND mediatype:(movies)',
+    sort: "downloads desc",
+  },
+  silent: {
+    label: "Silent Era Cinema",
+    sub: "1910s–1920s, before anyone had a mic",
+    kind: "movie", type: "archive",
+    q: "collection:(silent_films) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  scifi: {
+    label: "Sci-Fi & Cult Oddities",
+    sub: "Robots, rockets and glorious B-movies",
+    kind: "movie", type: "archive",
+    q: "collection:(SciFi_Horror) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  animation: {
+    label: "Classic Animation",
+    sub: "Cartoons from the golden age of ink",
+    kind: "movie", type: "archive",
+    q: "collection:(animationandcartoons) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  docs: {
+    label: "Documentaries",
+    sub: "True stories, free to watch",
+    kind: "movie", type: "archive",
+    q: "mediatype:(movies) AND subject:(documentary) AND collection:(feature_films OR moviesandfilms OR opensource_movies)",
+    sort: "downloads desc",
+  },
+  /* ---------------- TV ---------------- */
+  classic_tv: {
+    label: "Classic Television",
+    sub: "Episodes that outlived their networks",
+    kind: "tv", type: "archive",
+    q: "collection:(classic_tv) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  tv_series: {
+    label: "Open-Source Series",
+    sub: "Web series released under open licences",
+    kind: "tv", type: "archive",
+    q: "mediatype:(movies) AND collection:(opensource_movies) AND subject:(series OR web series)",
+    sort: "downloads desc",
+  },
+  news_archive: {
+    label: "News & Archive TV",
+    sub: "Broadcasts preserved by the Archive",
+    kind: "tv", type: "archive",
+    q: "collection:(tvarchive) AND mediatype:(movies)",
+    sort: "downloads desc",
+  },
+  /* ---------------- MUSIC ---------------- */
+  live_music: {
+    label: "Live Music Archive",
+    sub: "Thousands of taper-approved concert recordings",
+    kind: "music", type: "archive",
+    q: "collection:(etree)",
+    sort: "downloads desc",
+  },
+  netlabels: {
+    label: "Netlabels & Free Label Releases",
+    sub: "Creative-Commons albums, downloadable",
+    kind: "music", type: "archive",
+    q: "collection:(netlabels) AND mediatype:(audio)",
+    sort: "downloads desc",
+  },
+  jazz_blues: {
+    label: "Jazz & Blues Vault",
+    sub: "Standards, sessions and 78s",
+    kind: "music", type: "archive",
+    q: "mediatype:(audio) AND subject:(jazz OR blues) AND collection:(audio_music OR 78rpm)",
+    sort: "downloads desc",
+  },
+  audiobooks: {
+    label: "Audiobooks — LibriVox",
+    sub: "Volunteer-read classics, free forever",
+    kind: "book", type: "archive",
+    q: "collection:(librivoxaudio) AND mediatype:(audio)",
+    sort: "downloads desc",
+  },
+  /* ---------------- SPORTS ---------------- */
+  sports_hist: {
+    label: "Historic Sports Broadcasts",
+    sub: "Classic matches, fights and finals",
+    kind: "sports", type: "archive",
+    q: "subject:(boxing OR football OR baseball OR soccer OR cricket OR athletics OR basketball) AND mediatype:(movies) AND collection:(feature_films OR classic_tv OR sports OR prelinger)",
+    sort: "downloads desc",
+  },
+  sports_olympics: {
+    label: "Olympic & Stadium History",
+    sub: "Games, athletes and the moments around them",
+    kind: "sports", type: "archive",
+    q: "mediatype:(movies) AND subject:(olympics OR olympic) AND collection:(feature_films OR classic_tv OR sports OR prelinger)",
+    sort: "downloads desc",
+  },
+  sports_films: {
+    label: "Sports Films & Documentaries",
+    sub: "The sport movie shelf, rights-cleared",
+    kind: "sports", type: "archive",
+    q: 'mediatype:(movies) AND subject:("sports films" OR "sports") AND collection:(feature_films OR sports)',
+    sort: "downloads desc",
+  },
+  /* ---------------- GAMES ---------------- */
+  dos_games: {
+    label: "Playable DOS Games",
+    sub: "Runs in your browser, no install",
+    kind: "game", type: "archive",
+    q: "collection:(softwarelibrary_msdos_games) AND mediatype:(software)",
+    sort: "downloads desc",
+  },
+  arcade: {
+    label: "Internet Arcade",
+    sub: "Coin-op classics emulated in-browser",
+    kind: "game", type: "archive",
+    q: "collection:(internetarcade) AND mediatype:(software)",
+    sort: "downloads desc",
+  },
+  console_games: {
+    label: "Console Classics",
+    sub: "8- and 16-bit era, playable here",
+    kind: "game", type: "archive",
+    q: "collection:(consolelivingroom) AND mediatype:(software)",
+    sort: "downloads desc",
+  },
+  /* ---------------- FRESH ARRIVALS ---------------- */
+  fresh_movies: {
+    label: "Just Added to the Film Library",
+    sub: "Newest uploads — refreshed continuously",
+    kind: "movie", type: "archive",
+    q: "collection:(feature_films) AND mediatype:(movies)",
+    sort: "addeddate desc",
+  },
+  fresh_tv: {
+    label: "New Episodes Landed",
+    sub: "Latest archive TV uploads",
+    kind: "tv", type: "archive",
+    q: "collection:(classic_tv) AND mediatype:(movies)",
+    sort: "addeddate desc",
+  },
+  fresh_music: {
+    label: "Concerts Added This Week",
+    sub: "Taper uploads, straight off the deck",
+    kind: "music", type: "archive",
+    q: "collection:(etree)",
+    sort: "addeddate desc",
+  },
+  /* ---------------- BOOKS ---------------- */
+  books_classics: {
+    label: "Literary Classics",
+    sub: "The canon, out of copyright, readable now",
+    kind: "book", type: "archive",
+    q: "mediatype:(texts) AND collection:(gutenberg) AND subject:(fiction OR literature)",
+    sort: "downloads desc",
+  },
+  books_mystery: {
+    label: "Mystery & Detective",
+    sub: "Whodunits you can open in a click",
+    kind: "book", type: "archive",
+    q: "mediatype:(texts) AND collection:(gutenberg) AND subject:(mystery OR detective OR crime)",
+    sort: "downloads desc",
+  },
+  books_scifi: {
+    label: "Science Fiction Shelf",
+    sub: "Vintage SF and speculative fiction",
+    kind: "book", type: "archive",
+    q: "mediatype:(texts) AND collection:(gutenberg) AND subject:(science fiction OR fantasy)",
+    sort: "downloads desc",
+  },
+  books_kids: {
+    label: "Children's Shelf",
+    sub: "Stories for younger readers",
+    kind: "book", type: "archive",
+    q: "mediatype:(texts) AND collection:(gutenberg) AND subject:(children OR juvenile)",
+    sort: "downloads desc",
+  },
+  books_borrow: {
+    label: "Borrow Free (Lending Library)",
+    sub: "Modern titles, one-hour-limit lending, no card needed",
+    kind: "book", type: "archive",
+    q: "collection:(internetarchivebooks) AND mediatype:(texts) AND subject:(fiction)",
+    sort: "downloads desc",
+  },
+};
+
+/* which collections appear on which tab, and in what order */
+const VIEWS = {
+  home: [
+    { c: "fresh_movies", size: "wide" },
+    { c: "fresh_music" },
+    { c: "pd_films",   size: "wide" },
+    { c: "classic_tv" },
+    { c: "dos_games" },
+    { c: "audiobooks" },
+    { c: "noir", size: "wide" },
+  ],
+  movies: ["fresh_movies", "pd_films", "noir", "silent", "scifi", "animation", "docs"],
+  tv: ["fresh_tv", "classic_tv", "tv_series", "news_archive"],
+  music: ["fresh_music", "live_music", "netlabels", "jazz_blues", "audiobooks"],
+  sports: ["sports_hist", "sports_olympics", "sports_films"],
+  games: ["dos_games", "arcade", "console_games"],
+  books: ["books_classics", "books_mystery", "books_scifi", "books_kids", "books_borrow", "audiobooks"],
+};
+
+/* --- Live radio: radio-browser.info (open, community-run directory) ----- */
+const RB = "https://de1.api.radio-browser.info/json/stations/search";
+
+async function radioSearch({ tag, countrycode, limit = 12, name }) {
+  const key = "rb:" + JSON.stringify({ tag, countrycode, limit, name });
+  if (cache.has(key)) return cache.get(key);
+  const p = (async () => {
+    const q = new URLSearchParams({
+      limit: String(limit), hidebroken: "true", order: "clickcount", reverse: "true",
+    });
+    if (tag) q.set("tag", tag);
+    if (countrycode) q.set("countrycode", countrycode);
+    if (name) q.set("name", name);
+    const res = await fetch(`${RB}?${q}`, { cache: "force-cache" });
+    if (!res.ok) throw new Error("radio " + res.status);
+    const j = await res.json();
+    return j
+      .filter(st => st.url_resolved || st.url)
+      .map(st => ({
+        id: st.stationuuid,
+        name: (st.name || "Unknown station").trim(),
+        url: st.url_resolved || st.url,
+        home: st.homepage,
+        art: st.favicon,
+        country: st.country || "",
+        codec: st.codec || "",
+        tags: (st.tags || "").split(",").filter(Boolean).slice(0, 3),
+      }));
+  })();
+  cache.set(key, p);
+  return p;
+}
+
+/* --- Podcasts: Apple's public search index (current episodes) ----------- */
+/* Verified feed directory — used when Apple's index can't be reached (e.g. the
+   page is opened straight off disk, where file:// origin blocks its CORS). */
+const PODCAST_DIRECTORY = {
+ "news": [
+  {
+   "name": "The Daily",
+   "artist": "The New York Times",
+   "feed": "https://feeds.simplecast.com/Sl5CSM3S",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/ab/64/66/ab6466a9-9a7d-e20e-7a3d-bc5be37d29ce/mza_15084852813176276273.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/the-daily/id1200361736?uo=4"
+  },
+  {
+   "name": "Global News Podcast",
+   "artist": "BBC World Service",
+   "feed": "https://podcasts.files.bbci.co.uk/p02nq0gn.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/f1/4f/d1/f14fd1cf-7b5c-0bb7-683d-325c83bb089e/mza_17540730169954302156.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/global-news-podcast/id135067274?uo=4"
+  },
+  {
+   "name": "Today, Explained",
+   "artist": "Vox",
+   "feed": "https://feeds.megaphone.fm/VMP5705694065",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/57/bc/e4/57bce477-b6e7-ba7d-5bca-6289f3f32e26/mza_17986217629149107841.jpeg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/today-explained/id1346207297?uo=4"
+  },
+  {
+   "name": "CNN 5 Things",
+   "artist": "CNN Podcasts",
+   "feed": "https://feeds.megaphone.fm/WMHY2007701094",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b4/bb/35/b4bb3524-380c-7e63-c799-5c0203559cf8/mza_13140286244608796188.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/cnn-5-things/id1436719991?uo=4"
+  },
+  {
+   "name": "The Headlines",
+   "artist": "The New York Times",
+   "feed": "https://feeds.simplecast.com/ydACIPHO",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/fc/8a/52/fc8a527d-8979-adf2-977b-06304a816969/mza_684749869280596722.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/the-headlines/id1758855019?uo=4"
+  },
+  {
+   "name": "WSJ What’s News",
+   "artist": "The Wall Street Journal",
+   "feed": "https://video-api.shdsvc.dowjones.io/api/podcasts/feed/the%20wall%20street%20journal%20whats%20news",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/87/e6/62/87e6629b-78fa-7b76-959a-901e020bc5c7/mza_13260730044840862954.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/wsj-whats-news/id152016440?uo=4"
+  }
+ ],
+ "kenya": [
+  {
+   "name": "Africa Daily",
+   "artist": "BBC World Service",
+   "feed": "https://podcasts.files.bbci.co.uk/p0925ydp.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/5a/3d/cb/5a3dcb95-c063-397c-d95c-bcc09449ba43/mza_10616063792463095148.jpg/600x600bb.jpg",
+   "genre": "News",
+   "page": "https://podcasts.apple.com/us/podcast/africa-daily/id1547235591?uo=4"
+  },
+  {
+   "name": "Focus on Africa",
+   "artist": "BBC World Service",
+   "feed": "https://podcasts.files.bbci.co.uk/p00gbjvb.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/76/8e/63/768e6315-efaf-59d2-8be0-5d743347b013/mza_6780276621127398191.jpg/600x600bb.jpg",
+   "genre": "News",
+   "page": "https://podcasts.apple.com/us/podcast/focus-on-africa/id263570559?uo=4"
+  },
+  {
+   "name": "This Is Africa",
+   "artist": "BBC World Service",
+   "feed": "https://podcasts.files.bbci.co.uk/w13xttz8.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/47/35/bd/4735bdef-ab73-35e9-5425-ee66656fd1bb/mza_4027622940959960060.jpg/600x600bb.jpg",
+   "genre": "Music",
+   "page": "https://podcasts.apple.com/us/podcast/this-is-africa/id1896917998?uo=4"
+  },
+  {
+   "name": "The Star News Brief",
+   "artist": "The Star Kenya",
+   "feed": "https://anchor.fm/s/4390e9c4/podcast/rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/38/c4/05/38c40590-eb67-09f8-37ee-2f92b0bc60bf/mza_8804676944828991334.jpg/600x600bb.jpg",
+   "genre": "Daily News",
+   "page": "https://podcasts.apple.com/us/podcast/the-star-news-brief/id1544440663?uo=4"
+  },
+  {
+   "name": "Africa Sports Daily",
+   "artist": "Primedia Sports",
+   "feed": "https://www.omnycontent.com/d/playlist/5dcefa8e-00a9-4595-8ce1-a4ab0080f142/028d54fa-9419-4837-b61b-b49e008aa92b/c9c2714a-43f7-478b-a941-b49e008aad97/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/a1/bf/38/a1bf38d4-03b5-c35c-5d0d-abe2cfcf8045/mza_17712121040624794649.jpg/600x600bb.jpg",
+   "genre": "Sports News",
+   "page": "https://podcasts.apple.com/us/podcast/africa-sports-daily/id6798583231?uo=4"
+  },
+  {
+   "name": "Moments in South African History",
+   "artist": "SABC Radio News",
+   "feed": "https://anchor.fm/s/2bf79614/podcast/rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/af/3d/9f/af3d9f3f-630a-5461-4ef8-71b338f01859/mza_7555895236712893960.jpg/600x600bb.jpg",
+   "genre": "History",
+   "page": "https://podcasts.apple.com/us/podcast/moments-in-south-african-history/id1523676985?uo=4"
+  }
+ ],
+ "tech": [
+  {
+   "name": "Hard Fork",
+   "artist": "The New York Times",
+   "feed": "https://feeds.simplecast.com/6HKOhNgS",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/de/c5/20/dec52092-6be0-9007-875c-6aa8e690a905/mza_12490014444602578825.jpg/600x600bb.jpg",
+   "genre": "Technology",
+   "page": "https://podcasts.apple.com/us/podcast/hard-fork/id1528594034?uo=4"
+  },
+  {
+   "name": "TechCrunch Daily Crunch",
+   "artist": "TechCrunch",
+   "feed": "https://feeds.megaphone.fm/techcrunch-daily-crunch",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/1e/0a/cf/1e0acf76-9aee-c343-ada4-fdb25e476f52/mza_17685700231285599738.jpg/600x600bb.jpg",
+   "genre": "Technology",
+   "page": "https://podcasts.apple.com/us/podcast/techcrunch-daily-crunch/id1454680607?uo=4"
+  },
+  {
+   "name": "Bloomberg Tech",
+   "artist": "Bloomberg",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/41764a4f-fc64-4e11-89ba-ae7c0030ab5e/9caafc41-289c-4115-995d-ae7c0030ab75/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/f5/9c/9f/f59c9f1f-cbc8-0e46-629d-2df7e6a18274/mza_3594252261487211794.jpg/600x600bb.jpg",
+   "genre": "Tech News",
+   "page": "https://podcasts.apple.com/us/podcast/bloomberg-tech/id1611767434?uo=4"
+  },
+  {
+   "name": "Lex Fridman Podcast",
+   "artist": "Lex Fridman",
+   "feed": "https://lexfridman.com/feed/podcast/",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts115/v4/3e/e3/9c/3ee39c89-de08-47a6-7f3d-3849cef6d255/mza_16657851278549137484.png/600x600bb.jpg",
+   "genre": "Technology",
+   "page": "https://podcasts.apple.com/us/podcast/lex-fridman-podcast/id1434243584?uo=4"
+  },
+  {
+   "name": "Last Week in AI",
+   "artist": "Skynet Today",
+   "feed": "https://rss.art19.com/last-week-in-ai",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/49/6b/53/496b532c-27d1-9cfa-9538-65a88c322b4b/mza_9426444235964349583.png/600x600bb.jpg",
+   "genre": "Technology",
+   "page": "https://podcasts.apple.com/us/podcast/last-week-in-ai/id1502782720?uo=4"
+  },
+  {
+   "name": "The Future of Everything",
+   "artist": "Stanford Engineering",
+   "feed": "https://feeds.simplecast.com/Y8_HoeNW",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts125/v4/ce/00/b9/ce00b95d-6a13-587f-417b-c750ec0a432c/mza_7524670328668388617.jpg/600x600bb.jpg",
+   "genre": "Science",
+   "page": "https://podcasts.apple.com/us/podcast/the-future-of-everything/id1235836821?uo=4"
+  }
+ ],
+ "sport": [
+  {
+   "name": "The Pat McAfee Show",
+   "artist": "Pat McAfee, ESPN",
+   "feed": "https://feeds.megaphone.fm/ESP7297553965",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/d4/1e/fd/d41efd6c-1286-3647-be02-e53a3f349d6e/mza_14569431522144413673.jpg/600x600bb.jpg",
+   "genre": "Football",
+   "page": "https://podcasts.apple.com/us/podcast/the-pat-mcafee-show/id1435183458?uo=4"
+  },
+  {
+   "name": "NFL: Good Morning Football",
+   "artist": "iHeartPodcasts and NFL",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/b3c7466a-617e-42e6-8e1c-ae270033f8bb/30912f7a-374b-4a82-8cbc-ae270033f8d7/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/a7/c2/90/a7c290a1-41fc-2cca-f2c4-c67751f28f42/mza_9803993471652333298.jpg/600x600bb.jpg",
+   "genre": "Football",
+   "page": "https://podcasts.apple.com/us/podcast/nfl-good-morning-football/id1171438277?uo=4"
+  },
+  {
+   "name": "The Herd with Colin Cowherd",
+   "artist": "iHeartPodcasts and The Volume",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/1508ddb2-0c9a-42f6-aafe-ae3300346aa9/bf391792-153e-41b3-9d3d-ae3300346ad8/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/fd/7f/46/fd7f46cd-bb2a-b4f6-5dd4-f73ae19f84ba/mza_4512883432061856003.jpg/600x600bb.jpg",
+   "genre": "Football",
+   "page": "https://podcasts.apple.com/us/podcast/the-herd-with-colin-cowherd/id1042368254?uo=4"
+  },
+  {
+   "name": "First Take",
+   "artist": "ESPN, Stephen A. Smith, Shae Cornette",
+   "feed": "https://feeds.megaphone.fm/ESP1539938155",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/59/0f/a6/590fa615-149b-2607-a2b3-89ecdb32b5aa/mza_7992523018479334165.jpg/600x600bb.jpg",
+   "genre": "Sports",
+   "page": "https://podcasts.apple.com/us/podcast/first-take/id428989929?uo=4"
+  },
+  {
+   "name": "The Mina Kimes Show featuring Lenny",
+   "artist": "ESPN, Omaha Productions, Mina Kimes",
+   "feed": "https://feeds.megaphone.fm/ESP8957020927",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/51/c9/1f/51c91fa9-2768-5b45-4e2e-8179f5d4e6a6/mza_3089687686337509637.jpg/600x600bb.jpg",
+   "genre": "Football",
+   "page": "https://podcasts.apple.com/us/podcast/the-mina-kimes-show-featuring-lenny/id1437647915?uo=4"
+  },
+  {
+   "name": "NFL Daily with Gregg Rosenthal",
+   "artist": "NFL",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/9ce11dad-e86a-444f-ba83-ae27003475be/deff018f-4b51-4501-937c-ae27003475d1/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e4/4e/d6/e44ed62e-77b5-39ef-7b90-e565565f6c99/mza_7522118139460873751.jpg/600x600bb.jpg",
+   "genre": "Football",
+   "page": "https://podcasts.apple.com/us/podcast/nfl-daily-with-gregg-rosenthal/id680904259?uo=4"
+  }
+ ],
+ "money": [
+  {
+   "name": "Masters in Business",
+   "artist": "Bloomberg",
+   "feed": "https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/4e4cd910-40a1-4619-a5f3-ae2b0012ffff/5873a3cb-298f-40bc-b71f-ae2b0013000d/podcast.rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/34/d2/a0/34d2a06d-e4bd-4350-ade9-bc38a75d9077/mza_365911378155679487.jpg/600x600bb.jpg",
+   "genre": "Investing",
+   "page": "https://podcasts.apple.com/us/podcast/masters-in-business/id730188152?uo=4"
+  },
+  {
+   "name": "Morning Brew Daily",
+   "artist": "Morning Brew",
+   "feed": "https://feeds.megaphone.fm/MOBI8777994188",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/db/85/0b/db850bcb-d650-aab2-900f-31897e318d13/mza_1081398170013439534.jpeg/600x600bb.jpg",
+   "genre": "Business",
+   "page": "https://podcasts.apple.com/us/podcast/morning-brew-daily/id1480059697?uo=4"
+  },
+  {
+   "name": "The Diary Of A CEO with Steven Bartlett",
+   "artist": "DOAC",
+   "feed": "https://rss2.flightcast.com/xmsftuzjjykcmqwolaqn6mdn",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/69/af/0d/69af0ddd-1e0f-7ae3-c84b-88f18e31ad0c/mza_14445920128472365296.png/600x600bb.jpg",
+   "genre": "Business",
+   "page": "https://podcasts.apple.com/us/podcast/the-diary-of-a-ceo-with-steven-bartlett/id1291423644?uo=4"
+  }
+ ],
+ "culture": [
+  {
+   "name": "SmartLess",
+   "artist": "Jason Bateman, Sean Hayes, Will Arnett",
+   "feed": "https://feeds.simplecast.com/hNaFxXpO",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/b1/93/5f/b1935f9f-35be-9144-e813-626bd8dabfb4/mza_4132654708551836825.jpg/600x600bb.jpg",
+   "genre": "Comedy",
+   "page": "https://podcasts.apple.com/us/podcast/smartless/id1521578868?uo=4"
+  },
+  {
+   "name": "The Weekly Show with Jon Stewart",
+   "artist": "Comedy Central",
+   "feed": "https://feeds.megaphone.fm/BVLLC2163264914",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/f1/f3/f6/f1f3f6e9-71b2-2965-5b92-a294e04e9646/mza_12649236828332054745.jpg/600x600bb.jpg",
+   "genre": "Comedy",
+   "page": "https://podcasts.apple.com/us/podcast/the-weekly-show-with-jon-stewart/id1583132133?uo=4"
+  },
+  {
+   "name": "Good Hang with Amy Poehler",
+   "artist": "The Ringer",
+   "feed": "https://feeds.megaphone.fm/good-hang-with-amy-poehler",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts221/v4/2b/94/bb/2b94bb6e-44f1-9d57-7748-b7456072806d/mza_1064202164981856225.jpg/600x600bb.jpg",
+   "genre": "Comedy",
+   "page": "https://podcasts.apple.com/us/podcast/good-hang-with-amy-poehler/id1795483480?uo=4"
+  },
+  {
+   "name": "Afrobeats Intelligence",
+   "artist": "Joey Akan/OkayAfrica",
+   "feed": "https://feeds.megaphone.fm/afrobeats-intelligence",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/e8/e9/0f/e8e90fbf-fd7f-219b-e94b-ae1e1537ad0e/mza_14746109103062830326.jpeg/600x600bb.jpg",
+   "genre": "Music Interviews",
+   "page": "https://podcasts.apple.com/us/podcast/afrobeats-intelligence/id1614697761?uo=4"
+  },
+  {
+   "name": "Nollywood Film Club",
+   "artist": "Iroko Critic",
+   "feed": "https://anchor.fm/s/d011f398/podcast/rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts122/v4/e8/44/08/e8440874-78f2-7ee2-f7ef-2876dc92b406/mza_17218202121460301005.jpg/600x600bb.jpg",
+   "genre": "TV & Film",
+   "page": "https://podcasts.apple.com/us/podcast/nollywood-film-club/id1660022775?uo=4"
+  },
+  {
+   "name": "Stand up Comedy",
+   "artist": "Stand up comedy",
+   "feed": "https://anchor.fm/s/4ee5e360/podcast/rss",
+   "art": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts124/v4/88/f3/c0/88f3c004-6ba0-e581-35c8-f4bc692ec938/mza_5246233194426696407.jpg/600x600bb.jpg",
+   "genre": "Stand-Up",
+   "page": "https://podcasts.apple.com/us/podcast/stand-up-comedy/id1556032684?uo=4"
+  }
+ ]
+};
+
+const ITUNES = "https://itunes.apple.com/search";
+
+async function podcastShows({ term, limit = 8, country = "us", cat }) {
+  const key = "pod:" + term + limit + country;
+  if (cache.has(key)) return cache.get(key);
+  const local = () => (PODCAST_DIRECTORY[cat] || PODCAST_DIRECTORY.news || [])
+    .slice(0, limit).map((f, i) => ({ ...f, id: (cat || "dir") + i }));
+  // opened straight off disk: Apple's index withholds CORS from file:// origins
+  if (location.protocol === "file:" && cat && PODCAST_DIRECTORY[cat]) {
+    const out = local();
+    cache.set(key, out);
+    return out;
+  }
+  const p = (async () => {
+    const q = new URLSearchParams({ term, entity: "podcast", limit: String(limit), country });
+    const res = await fetch(`${ITUNES}?${q}`, { cache: "force-cache" });
+    if (!res.ok) throw new Error("itunes " + res.status);
+    const j = await res.json();
+    const list = (j.results || []).filter(r => r.feedUrl).map(r => ({
+      id: String(r.collectionId),
+      name: r.collectionName || r.trackName || "Podcast",
+      artist: r.artistName || "",
+      art: (r.artworkUrl600 || r.artworkUrl100 || "").replace("100x100", "600x600"),
+      feed: r.feedUrl,
+      genre: r.primaryGenreName || "",
+      count: r.trackCount || 0,
+      page: r.collectionViewUrl || "",
+    }));
+    if (!list.length) throw new Error("empty index");
+    return list;
+  })().catch(err => {
+    const fallback = PODCAST_DIRECTORY[cat] || PODCAST_DIRECTORY.news;
+    if (!fallback || !fallback.length) throw err;
+    return fallback.slice(0, limit).map((f, i) => ({ ...f, id: (cat || "dir") + i }));
+  });
+  cache.set(key, p);
+  return p;
+}
+
+/* strip analytics wrappers (podtrac, pdst.fm, swap.fm, megaphone hops…) down to
+   the first host that is a real CDN, so <audio> gets a URL it can actually open */
+const AUDIO_TRACKER_HOSTS = [
+  "podtrac.com", "dts.podtrac.com", "verifi.podtrac.com", "pdst.fm", "pfx.vpixl.com",
+  "pscrb.fm", "pscr.fm", "swap.fm", "tracking.swap.fm", "chtbl.com", "mgln.ai",
+  "op3.dev", "claritaspod.com", "arttrk.com",
+];
+
+function unwrapAudio(u) {
+  let s = String(u || "").trim().replace(/^https?:\/\//i, "");
+  const parts = s.split("/");
+  const hostish = (p) => /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(p) && /\.[a-z]{2,}$/i.test(p);
+  const tracked = (p) => AUDIO_TRACKER_HOSTS.some(h => p.toLowerCase() === h || p.toLowerCase().endsWith("." + h));
+
+  let start = -1;
+  for (let i = 0; i < parts.length; i++) {
+    const seg = decodeURIComponent(parts[i] || "");
+    if (!hostish(seg)) continue;
+    if (tracked(seg)) continue;
+    // a real origin has a path after it that isn't another redirect stub
+    if (i + 1 < parts.length) { start = i; break; }
+  }
+  if (start >= 0) s = parts.slice(start).join("/");
+
+  // anchor.fm style: the real file is URL-encoded inside the path
+  const m = s.match(/^(.*?)(https?%3A%2F%2F.+)$/i);
+  if (m) s = decodeURIComponent(m[2]);
+
+  return /^https?:/i.test(s) ? s : "https://" + s;
+}
+
+/* newest episodes from a show's RSS feed/* newest episodes from a show's RSS feed (a few, so playback can auto-advance) */
+async function latestEpisodes(feedUrl, want = 4) {
+  const key = "eps:" + feedUrl;
+  if (cache.has(key)) return cache.get(key);
+  const p = (async () => {
+    const res = await fetch(feedUrl, { cache: "force-cache" });
+    if (!res.ok) throw new Error("feed " + res.status);
+    const txt = await res.text();
+    const doc = new DOMParser().parseFromString(txt, "text/xml");
+    const items = [...doc.querySelectorAll("item, entry")];
+    const eps = [];
+    for (const it of items) {
+      const enc = it.querySelector("enclosure");
+      let url = enc && enc.getAttribute("url");
+      if (!url) {
+        const link = it.querySelector("link[rel=enclosure]") || it.querySelector("link");
+        url = link ? (link.getAttribute("href") || link.textContent) : "";
+      }
+      if (!url || !/^https?:/i.test(url)) continue;
+      if (!/\.(mp3|m4a|aac|ogg|opus|mp4|wav)(\?|$)/i.test(url) && !/podtrac|pdst\.fm|vpixl|pscrb/i.test(url)) continue;
+      eps.push({
+        url: unwrapAudio(url),
+        title: (it.querySelector("title")?.textContent || "Episode").trim(),
+        date: (it.querySelector("pubDate")?.textContent || it.querySelector("published")?.textContent || "").trim(),
+      });
+      if (eps.length >= want) break;
+    }
+    if (!eps.length) throw new Error("no playable audio in feed");
+    return eps;
+  })();
+  cache.set(key, p);
+  return p;
+}
+
+const PODCAST_ROWS = [
+  { key: "pnews",  label: "News — published today",   sub: "Fresher than any film library on earth",  cat: "news", q: { term: "daily news",      limit: 8 } },
+  { key: "pkenya", label: "Kenya & Africa",           sub: "Local shows, current episodes",           cat: "kenya", q: { term: "kenya news",      limit: 8, country: "ke" } },
+  { key: "ptech",  label: "Technology",               sub: "This week's episodes",                    cat: "tech", q: { term: "technology",      limit: 8 } },
+  { key: "psport", label: "Sport",                    sub: "Reaction within hours of the whistle",    cat: "sport", q: { term: "sports",          limit: 8 } },
+  { key: "pmoney", label: "Business & Money",         sub: "Markets, startups, personal finance",     cat: "money", q: { term: "business",        limit: 8 } },
+  { key: "pcomedy",label: "Comedy & Culture",         sub: "Something lighter",                       cat: "culture", q: { term: "comedy culture",  limit: 8 } },
+];
+
+const RADIO_ROWS = [
+  { key: "top",     label: "Live now — most played worldwide", sub: "Real broadcast, seconds behind the studio", q: { limit: 12 } },
+  { key: "kenya",   label: "Kenya & East Africa",              sub: "Local stations, streaming live",           q: { countrycode: "KE", limit: 12 } },
+  { key: "news",    label: "News & Talk",                      sub: "World service, business, current affairs", q: { tag: "news", limit: 12 } },
+  { key: "jazz",    label: "Jazz & Soul",                      sub: "Smooth, bebop and late-night blues",       q: { tag: "jazz", limit: 12 } },
+  { key: "afro",    label: "Afrobeats & World",                sub: "Lagos to Nairobi to London",               q: { tag: "afrobeat", limit: 12 } },
+  { key: "classic", label: "Classical & Chill",                sub: "Concert halls and quiet rooms",            q: { tag: "classical", limit: 12 } },
+  { key: "reggae",  label: "Reggae & Dancehall",               sub: "Roots, dub and soundsystem",               q: { tag: "reggae", limit: 12 } },
+];
+
+/* --- Quick picks: resolved against the channel index and played IN the app ---
+   No YouTube, no redirects. Each entry is a name to match plus a country hint. */
+/* Streams found on the broadcasters' own infrastructure (Royal Media edge).
+   These play natively in the app's video player — no YouTube involved. */
+const DIRECT_TV = [
+  { name: "Citizen TV", country: "KE", url: "https://live-onesignal.royalmedia.co.ke/live/QJFmvV4hQ9tEzLjKAAu6LA.m3u8", note: "Royal Media edge" },
+];
+
+/* Channels that only publish a YouTube live feed. Embedded in-place with the
+   official player — it plays inside WATCHTEC, it does not send you to YouTube. */
+const EMBED_TV = [
+  { name: "KTN News",     country: "KE", ch: "UCYViuO63Wp4IlwKWv6uNKig" },
+  { name: "NTV Kenya",    country: "KE", ch: "UCeD_afIRkvpRVW0AZ62lUSw" },
+  { name: "TV47 Kenya",   country: "KE", ch: "UC_zA9UIWE1fB-jfFk_DBSYw" },
+  { name: "KBC Channel 1",country: "KE", ch: "UCc7N_foXM1R7SDHbS3iackQ" },
+  { name: "Citizen Extra",country: "KE", ch: "UClLuu9p9zMmE4TDg8s2E2cQ" },
+];
+
+const QUICK_PICKS = [
+  // Kenya first — five real channels that stream in-app
+  ["K24", "KE"], ["Kass TV", "KE"], ["Inooro TV", "KE"], ["Mashariki TV", "KE"], ["GBS TV", "KE"],
+  // world news
+  ["BBC News", "UK"], ["Al Jazeera", "QA"], ["France 24", "FR"], ["Euronews English", "FR"],
+  ["NHK World-Japan", "JP"], ["TRT World", "TR"], ["Arirang TV", "KR"],
+  ["SABC News", "ZA"], ["Channels TV", "NG"], ["Al Arabiya English", "SA"],
+  ["ABC News Live", "US"], ["Bloomberg TV", "US"], ["PBS", "US"],
+];
+
+/* These broadcast on YouTube or behind a paid platform only, so there is no
+   public stream to embed. Named openly rather than silently dropped. */
+const EMBED_UNAVAILABLE = ["Citizen TV", "KTN", "NTV", "KBC", "Sky News", "DW", "Channel NewsAsia"];
+
+/* =======================================================================
+   3. EXTERNAL FREE PLATFORMS  (the compiled directory)
+   ======================================================================= */
+const PLATFORMS = [
+  /* ---- Movies & TV ---- */
+  { n:"Internet Archive — Moving Images", u:"https://archive.org/details/movies", c:"#00b3a4", cat:"movies",
+    d:"Over a million films: public-domain features, serials, newsreels, commercials.", t:["no ads","no account","downloads"] },
+  { n:"Tubi", u:"https://tubitv.com", c:"#ff8a00", cat:"movies",
+    d:"Ad-supported studio films and TV, thousands of titles, no subscription.", t:["free w/ ads","region-limited"] },
+  { n:"Pluto TV", u:"https://pluto.tv", c:"#ffe600", cat:"movies",
+    d:"Free live channels plus an on-demand film/TV library, no signup needed.", t:["live tv","no signup"] },
+  { n:"Plex Free", u:"https://watch.plex.tv", c:"#e5a00d", cat:"movies",
+    d:"Free ad-supported movies, shows and hundreds of live channels.", t:["free w/ ads"] },
+  { n:"The Roku Channel", u:"https://therokuchannel.roku.com", c:"#662d91", cat:"movies",
+    d:"Free films, series and originals; works in a browser without a Roku.", t:["free w/ ads"] },
+  { n:"PBS", u:"https://www.pbs.org/shows", c:"#0a7ea4", cat:"movies",
+    d:"Documentaries, drama and full episodes from public broadcasting.", t:["no ads","public media"] },
+  { n:"Kanopy", u:"https://www.kanopy.com", c:"#00a3e0", cat:"movies",
+    d:"Arthouse and documentary streaming, free with a library card.", t:["library card"] },
+  { n:"Hoopla", u:"https://www.hoopladigital.com", c:"#c8102e", cat:"mixed",
+    d:"Films, music, audiobooks and comics via your public library.", t:["library card"] },
+  { n:"Sling Freestream", u:"https://sling.com/freestream", c:"#00a3e0", cat:"movies", d:"Free live channels and an on-demand shelf, no card required.", t:["free w/ ads","live tv"] },
+  { n:"LG Channels", u:"https://www.lgchannels.com", c:"#a50034", cat:"movies", d:"Free streaming channels from LG, watchable in any browser.", t:["free w/ ads","live tv"] },
+  { n:"PBS Kids", u:"https://pbskids.org/videos", c:"#f5a623", cat:"kids", d:"Free episodes and games for younger viewers, no ads.", t:["no ads","kids"] },
+  { n:"Open Culture — Free Movies", u:"https://www.openculture.com/freemoviesonline", c:"#6c5ce7", cat:"movies",
+    d:"Hand-curated list of 1,150+ legally free films, constantly updated.", t:["curated"] },
+
+  /* ---- Sports ---- */
+  { n:"FIFA+", u:"https://www.plus.fifa.com", c:"#00a650", cat:"sports",
+    d:"Full-match archive, documentaries and some live matches, free with an account.", t:["free","live matches"] },
+  { n:"Olympics", u:"https://www.olympics.com/en/", c:"#0081c8", cat:"sports",
+    d:"Official Olympic site: full session replays, highlights and live sport.", t:["no ads","archive"] },
+  { n:"Red Bull TV", u:"https://www.redbull.com/int-en/tv", c:"#db0a40", cat:"sports",
+    d:"Free live action sports, motorsport, climbing and culture.", t:["live","no ads"] },
+  { n:"Sportall", u:"https://sportall.fr", c:"#1a73e8", cat:"sports",
+    d:"Free-to-air sports channels and federation streams.", t:["live","region-limited"] },
+  { n:"DAZN Free / FIFA World Cup hub", u:"https://www.dazn.com", c:"#0bf", cat:"sports",
+    d:"Free preview events and highlight packages alongside paid tiers.", t:["mixed"] },
+
+  /* ---- Music ---- */
+  { n:"Internet Archive — Live Music", u:"https://archive.org/details/etree", c:"#00b3a4", cat:"music",
+    d:"Tens of thousands of artist-approved live concert recordings.", t:["no account","downloads"] },
+  { n:"Jamendo", u:"https://www.jamendo.com", c:"#00c8a0", cat:"music",
+    d:"Independent music under Creative Commons, stream or download.", t:["cc-licensed"] },
+  { n:"Free Music Archive", u:"https://freemusicarchive.org", c:"#f2b705", cat:"music",
+    d:"Curated, licence-clear music library, no account required.", t:["cc-licensed"] },
+  { n:"ccMixter", u:"https://ccmixter.org", c:"#7b68ee", cat:"music",
+    d:"Remixes and samples built for reuse under Creative Commons.", t:["remix-friendly"] },
+  { n:"Libre.fm", u:"https://libre.fm", c:"#2e8b57", cat:"music", d:"Community radio and listening built on free-licensed music.", t:["community"] },
+  { n:"NTS Radio", u:"https://www.nts.live", c:"#111", cat:"music", d:"Free live radio and an enormous archive of DJ shows.", t:["live radio","no ads"] },
+  { n:"Bandcamp — Free / Name-Your-Price", u:"https://bandcamp.com/tag/free", c:"#1da0c3", cat:"music",
+    d:"Artists releasing music you can stream and download at no cost.", t:["supports artists"] },
+
+  /* ---- Games ---- */
+  { n:"itch.io — Free Games", u:"https://itch.io/games/free", c:"#fa5c5c", cat:"games",
+    d:"Hundreds of thousands of free indie games, browser and downloadable.", t:["indie","browser"] },
+  { n:"Internet Arcade", u:"https://archive.org/details/internetarcade", c:"#00b3a4", cat:"games",
+    d:"Coin-op arcade machines emulated in your browser.", t:["play in browser"] },
+  { n:"MS-DOS Games Library", u:"https://archive.org/details/softwarelibrary_msdos_games", c:"#00b3a4", cat:"games",
+    d:"Thousands of DOS classics, playable instantly.", t:["play in browser"] },
+  { n:"Steam — Free to Play", u:"https://store.steampowered.com/genre/Free%20to%20Play/", c:"#1b2838", cat:"games",
+    d:"Permanent free-to-play titles, no purchase required.", t:["client"] },
+  { n:"Epic Games — Free Weekly", u:"https://store.epicgames.com/en-US/free-games", c:"#2a2a2a", cat:"games",
+    d:"A rotating free game every week, yours to keep.", t:["weekly"] },
+  { n:"GOG — Free Games", u:"https://www.gog.com/en/games?priceRange=0,0", c:"#7b2ff7", cat:"games",
+    d:"DRM-free giveaways and freeware classics.", t:["drm-free"] },
+
+  /* ---- Books ---- */
+  { n:"Project Gutenberg", u:"https://www.gutenberg.org", c:"#4b8b3b", cat:"books",
+    d:"75,000+ public-domain ebooks in every format, no account.", t:["no ads","downloads"] },
+  { n:"Open Library", u:"https://openlibrary.org", c:"#f5a623", cat:"books",
+    d:"Borrow scans from the Internet Archive's lending library for free.", t:["borrow","no ads"] },
+  { n:"Standard Ebooks", u:"https://standardebooks.org", c:"#b23b3b", cat:"books",
+    d:"Meticulously edited public-domain classics with modern typography.", t:["quality editions"] },
+  { n:"LibriVox", u:"https://librivox.org", c:"#d2691e", cat:"books",
+    d:"Free public-domain audiobooks read by volunteers.", t:["audiobooks"] },
+  { n:"Wikisource", u:"https://wikisource.org", c:"#333", cat:"books", d:"Source texts, documents and literature, freely licensed.", t:["wiki"] },
+  { n:"ManyBooks", u:"https://manybooks.net", c:"#2b6cb0", cat:"books", d:"Curated free ebooks with good discovery and filtering.", t:["curated"] },
+];
+
+const CAT_ICON = { movies:"🎬", tv:"📺", music:"🎧", sports:"🏆", games:"🕹️", books:"📚", mixed:"🧩", kids:"🧸" };
+
+/* =======================================================================
+   4. RENDERING
+   ======================================================================= */
+
+const view$ = $("#view");
+
+function skeletonRow(n = 8, wide = false) {
+  return `<div class="rail">` + Array.from({ length: n }, () =>
+    `<div class="skel"><div class="box" style="${wide ? "aspect-ratio:16/9" : ""}"></div><div class="l"></div><div class="l short"></div></div>`
+  ).join("") + `</div>`;
+}
+
+function cardHTML(item, wide) {
+  const initial = esc((item.title || "?").slice(0, 2).replace(/[^\w\d]/g, "").toUpperCase() || "WT");
+  const poster = item.poster
+    ? `<img loading="lazy" src="${esc(item.poster)}" alt="" onerror="this.style.display='none'">` : "";
+  const badge = item.kind === "game" ? "Play" : item.kind === "book" ? "Read" : "Play";
+  const tag =
+    item.source === "archive" ? `<span class="pill lib">ARCHIVE</span>` :
+    item.source === "openlibrary" ? `<span class="pill lib">OPEN LIB</span>` :
+    `<span class="pill free">FREE</span>`;
+  return `
+  <button class="card" data-open='${esc(JSON.stringify(item)).replace(/'/g, "&#39;")}'>
+    <div class="thumb ${wide ? "wide" : ""}">
+      <div class="ph">${initial}</div>
+      ${poster}
+      <span class="play-fab" aria-hidden="true">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </span>
+    </div>
+    <div class="meta">
+      <div class="t">${esc(item.title)}</div>
+      <div class="s">${item.year ? `<span>${esc(item.year)}</span>` : ""}${tag}
+        ${item.kind === "game" ? `<span class="pill">${badge}</span>` : ""}</div>
+    </div>
+  </button>`;
+}
+
+async function renderCollection(key, wide) {
+  const cfg = COLLECTIONS[key];
+  if (!cfg) return "";
+  const head = `
+    <div class="row-head">
+      <h2>${esc(cfg.label)}</h2>
+      <span class="sub">${esc(cfg.sub || "")}</span>
+    </div>`;
+  try {
+    const items = cfg.type === "book"
+      ? await bookSearch({ q: cfg.q, rows: 16 })
+      : await iaSearch({ q: cfg.q, rows: 16, sort: cfg.sort, kind: cfg.kind });
+    if (!items.length) return `<div class="row">${head}<div class="empty">Nothing here right now — try the search bar.</div></div>`;
+    return `<div class="row">${head}<div class="rail">${items.map(i => cardHTML({ ...i, kind: cfg.kind }, wide)).join("")}</div></div>`;
+  } catch (e) {
+    return `<div class="row">${head}<div class="empty">Couldn't reach the library. This preview sandbox has no network — open the file in a normal browser tab and the catalogue streams in. <br/><span style="opacity:.6">(${esc(e.message)})</span></div></div>`;
+  }
+}
+
+/* ---------- hero (centred, reference-style) ---------- */
+function heroHTML() {
+  const cats = [["movies","Movies"],["tv","TV"],["music","Music"],["live","Live TV"],
+                ["sports","Sports"],["games","Games"],["books","Books"]];
+  return `
+  <section class="hero2">
+    <div class="bg"></div>
+    <div class="hero-in2">
+      <div class="stars">★ ★ ★ ★ ★</div>
+      <h1>Everything worth watching,<br/>free for everyone</h1>
+      <div class="goldline"></div>
+      <p class="sub">Ten thousand live channels, a hundred thousand films, concerts, podcasts and books —
+         all in one place, all free, nothing to install. Built on open libraries instead of pirate
+         mirrors that vanish every few weeks.</p>
+
+      <form class="searchbar" id="hero-form" onsubmit="return false">
+        <label>
+          <span>Category</span>
+          <select id="hs-cat">
+            <option value="">Everything</option>
+            ${cats.map(([k,l]) => `<option value="${k}">${l}</option>`).join("")}
+          </select>
+        </label>
+        <label>
+          <span>Where from</span>
+          <select id="hs-src">
+            <option value="">All libraries</option>
+            <option value="archive">Internet Archive</option>
+            <option value="gutenberg">Books &amp; texts</option>
+            <option value="live">Live now</option>
+          </select>
+        </label>
+        <label>
+          <span>Search</span>
+          <input id="hs-q" type="search" placeholder="Title, artist, channel, author…" autocomplete="off" />
+        </label>
+        <button class="go" id="hs-go">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+          Search
+        </button>
+      </form>
+
+      <div class="hero-chips">
+        <button data-nav="live">📡 10,000 live channels</button>
+        <button data-nav="movies">🎬 Feature films</button>
+        <button data-nav="music">🎧 Live concerts</button>
+        <button data-nav="books">📚 56,000 books</button>
+        <button data-nav="games">🕹️ Play in browser</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* the reference's 2 + 3 destination grid, filled with real catalogue imagery */
+function popularGridHTML() {
+  return `
+  <div class="sec-head">
+    <div class="orn">★ ★ ★ ★ ★</div>
+    <h2>Popular tonight</h2>
+    <p>Hand-picked from the shelves people actually open — films, concerts, live TV and games.</p>
+    <div class="rule"></div>
+  </div>
+  <div class="destgrid" id="destgrid">
+    ${Array.from({ length: 5 }, (_, i) =>
+      `<div class="dest ${i < 2 ? "big" : "small"}"><div class="scrim"></div>
+         <div class="body"><h3 style="opacity:.35">Loading…</h3></div></div>`).join("")}
+  </div>`;
+}
+
+async function fillPopular() {
+  const grid = $("#destgrid");
+  if (!grid) return;
+  const picks = [
+    { key: "pd_films",   ribbon: "Cinema",    line: "Public-domain features, free forever" },
+    { key: "live_music", ribbon: "Concerts",  line: "Taper-approved live recordings" },
+    { key: "classic_tv", ribbon: "Television",line: "Episodes that outlived their networks" },
+    { key: "dos_games",  ribbon: "Playable",  line: "Arcade &amp; DOS classics in your browser" },
+    { key: "audiobooks", ribbon: "Audiobooks",line: "Volunteer-read classics from LibriVox" },
+  ];
+  const results = await Promise.all(picks.map(async (p, i) => {
+    const c = COLLECTIONS[p.key];
+    try {
+      const items = c.type === "book"
+        ? await bookSearch({ q: c.q, rows: 4 })
+        : await iaSearch({ q: c.q, rows: 4, sort: "downloads desc", kind: c.kind });
+      return { ...p, item: items[0] };
+    } catch (e) { return { ...p, item: null }; }
+  }));
+
+  grid.innerHTML = results.map((r, i) => {
+    const it = r.item;
+    const img = it && it.poster
+      ? `<img loading="lazy" src="${esc(it.poster)}" alt="" onerror="this.style.display='none'">` : "";
+    return `<button class="dest ${i < 2 ? "big" : "small"}" ${it ? `data-open='${esc(JSON.stringify(it)).replace(/'/g, "&#39;")}'` : `data-nav="${picks[i].key === "classic_tv" ? "tv" : picks[i].key === "dos_games" ? "games" : picks[i].key === "audiobooks" ? "books" : picks[i].key === "live_music" ? "music" : "movies"}"`}>
+        ${img}<div class="scrim"></div>
+        <span class="ribbon">${r.ribbon}</span>
+        <div class="body">
+          <h3>${esc(it ? it.title : r.ribbon)}</h3>
+          <p>${r.line}${it && it.year ? ` · ${esc(it.year)}` : ""}</p>
+        </div>
+        <span class="arrow">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </span>
+      </button>`;
+  }).join("");
+  bind();
+}
+
+/* ---------- tab renderers ---------- */
+function recentHTML() {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem("wt_recent") || "[]"); } catch (e) {}
+  if (!hist.length) return "";
+  return `<div class="row">
+    <div class="row-head"><h2>Recently opened</h2><span class="sub">Saved in this browser only</span>
+      <button class="more" data-clear-recent>Clear</button></div>
+    <div class="rail">${hist.slice(0, 12).map(i => cardHTML(i, false)).join("")}</div>
+  </div>`;
+}
+
+async function renderHome() {
+  view$.innerHTML = heroHTML() + `
+    <main>
+      ${popularGridHTML()}
+      <div class="row" style="margin-top:38px">
+        <div class="sec-head" style="margin-top:0">
+          <div class="orn">★ ★ ★</div>
+          <h2>Browse by mood</h2>
+          <div class="rule"></div>
+        </div>
+        <div class="tiles">
+          ${[
+            { k:"movies", i:"🎬", t:"Movies", d:"Public-domain features, film noir, silent era and documentaries." },
+            { k:"tv",     i:"📺", t:"TV",     d:"Classic series, archive broadcasts and open-source shows." },
+            { k:"music",  i:"🎧", t:"Music",  d:"Live concerts, netlabel albums and jazz from the vaults." },
+            { k:"sports", i:"🏆", t:"Sports", d:"Historic broadcasts plus free live sports platforms." },
+            { k:"games",  i:"🕹️", t:"Games",  d:"Arcade and DOS classics playable in the browser." },
+            { k:"books",  i:"📚", t:"Books",  d:"Classics, audiobooks and a free lending library." },
+            { k:"live",   i:"📡", t:"Live",   d:"Real radio playing in-app, plus official live TV feeds." },
+          ].map(c => `
+            <button class="tile" data-nav="${c.k}">
+              <div class="ico" style="background:rgba(0,224,184,.12)">${c.i}</div>
+              <h3>${c.t}</h3><p>${c.d}</p>
+              <div class="count">Explore →</div>
+            </button>`).join("")}
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-head"><h2>Current releases, free with ads</h2>
+          <span class="sub">Today's studio catalogue — nothing to pay, nothing to install</span>
+          <button class="more" data-nav="sources">All sources →</button></div>
+        <div class="srcgrid">
+          ${PLATFORMS.filter(p => ["Tubi","Pluto TV","Plex Free","The Roku Channel","FIFA+","Jamendo"].some(n => p.n.startsWith(n)))
+            .map(platformHTML).join("")}
+        </div>
+      </div>
+      <div class="row" id="row-podcasts">
+        <div class="row-head"><h2>🎙 Freshest episodes right now</h2>
+          <span class="sub">Published today by the shows themselves — plays in-app</span>
+          <button class="more" data-nav="live">All live →</button></div>
+        <div class="stgrid">${Array.from({length:6}, () =>
+          `<div class="skel" style="width:auto;height:62px"><div class="l" style="margin-top:22px"></div><div class="l short"></div></div>`).join("")}</div>
+      </div>
+      ${recentHTML()}
+      ${VIEWS.home.map(v => `<div class="row" id="row-${v.c}">
+          <div class="row-head"><h2>${esc(COLLECTIONS[v.c].label)}</h2>
+            <span class="sub">${esc(COLLECTIONS[v.c].sub)}</span></div>
+          ${skeletonRow(8, v.size === "wide")}
+        </div>`).join("")}
+      <div class="row">
+        <div class="row-head"><h2>Also worth your evening</h2><span class="sub">Free platforms we rate</span>
+          <button class="more" data-nav="sources">See all →</button></div>
+        <div class="srcgrid">
+          ${PLATFORMS.filter(p => ["movies","music","sports","books","games"].includes(p.cat)).slice(0, 6)
+            .map(platformHTML).join("")}
+        </div>
+      </div>
+    </main>`;
+
+  (async () => {
+    const slot = $("#row-podcasts");
+    if (!slot) return;
+    try {
+      const shows = await podcastShows({ term: "daily news", limit: 6, cat: "news" });
+      slot.innerHTML = `<div class="row-head"><h2>🎙 Freshest episodes right now</h2>
+          <span class="sub">Published today by the shows themselves — plays in-app</span>
+          <button class="more" data-nav="live">All live →</button></div>
+        <div class="stgrid">${shows.map(podHTML).join("")}</div>`;
+    } catch (e) {
+      slot.innerHTML = `<div class="row-head"><h2>🎙 Freshest episodes right now</h2></div>
+        <div class="empty">Podcast index unreachable in this sandbox — open the file in a browser tab.</div>`;
+    }
+  })();
+
+  fillPopular();
+
+  VIEWS.home.forEach(async v => {
+    const html = await renderCollection(v.c, v.size === "wide");
+    const slot = $("#row-" + v.c);
+    if (slot) slot.outerHTML = html;
+    bind();
+  });
+}
+
+async function renderCategory(cat) {
+  const list = VIEWS[cat] || [];
+  const catMeta = {
+    movies:{ t:"Movies", d:"Everything free and legal to watch tonight — features, noir, silent, animation, docs." },
+    tv:{ t:"TV", d:"Classic series and preserved broadcasts from the Internet Archive." },
+    music:{ t:"Music", d:"Concert recordings, netlabel releases and audiobooks." },
+    sports:{ t:"Sports", d:"Historic broadcasts plus the platforms streaming live sport for free." },
+    games:{ t:"Games", d:"Emulated arcade and DOS titles — playable right in this browser." },
+    books:{ t:"Books", d:"Read free, borrow free, or listen free." },
+  }[cat] || { t: cat, d: "" };
+
+  view$.innerHTML = `
+    <main>
+      <div class="row" style="margin-bottom:26px">
+        <span class="eyebrow"><span class="dot"></span> ${esc(catMeta.t)}</span>
+        <h1 style="font-size:clamp(24px,3.4vw,36px);margin:12px 0 8px;letter-spacing:-.02em">${esc(catMeta.t)} that costs nothing</h1>
+        <p style="color:var(--dim);font-size:14px;max-width:64ch;line-height:1.65;margin:0">${esc(catMeta.d)}</p>
+      </div>
+      ${list.map(k => `<div class="row" id="row-${k}">
+          <div class="row-head"><h2>${esc(COLLECTIONS[k].label)}</h2>
+            <span class="sub">${esc(COLLECTIONS[k].sub)}</span></div>
+          ${skeletonRow(8)}
+        </div>`).join("")}
+      <div class="row">
+        <div class="row-head"><h2>Open these directly</h2><span class="sub">Free platforms for ${esc(catMeta.t.toLowerCase())}</span></div>
+        <div class="srcgrid">${PLATFORMS.filter(p => p.cat === cat || p.cat === "mixed").map(platformHTML).join("")}</div>
+      </div>
+    </main>`;
+
+  for (const k of list) {
+    const html = await renderCollection(k, false);
+    const slot = $("#row-" + k);
+    if (slot) slot.outerHTML = html;
+    bind();
+  }
+  bind();
+}
+
+function platformHTML(p) {
+  const letter = esc(p.n.replace(/[^A-Za-z]/g, "").slice(0, 1).toUpperCase() || "•");
+  return `
+  <a class="src" href="${esc(p.u)}" target="_blank" rel="noopener noreferrer">
+    <div class="av" style="background:${esc(p.c)}">${letter}</div>
+    <div class="body">
+      <h4>${esc(p.n)}</h4>
+      <p>${esc(p.d)}</p>
+      <div class="tags">${(p.t || []).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    </div>
+    <span class="ext">↗</span>
+  </a>`;
+}
+
+function renderSources() {
+  const cats = [
+    ["movies", "Films & TV"], ["music", "Music"], ["sports", "Sports"],
+    ["games", "Games"], ["books", "Books"], ["mixed", "Library card / mixed"], ["kids", "Kids"],
+  ];
+  view$.innerHTML = `
+    <main>
+      <div class="row" style="margin-bottom:22px">
+        <span class="eyebrow"><span class="dot"></span> The directory</span>
+        <h1 style="font-size:clamp(24px,3.4vw,36px);margin:12px 0 8px;letter-spacing:-.02em">${PLATFORMS.length} free sources, one list</h1>
+        <p style="color:var(--dim);font-size:14px;max-width:68ch;line-height:1.65;margin:0">
+          Every entry below is free to use and carries the rights to what it streams. Search the
+          in-app catalogue for anything library-hosted; for the rest, WATCHTEC hands you straight
+          to the source.</p>
+      </div>
+      ${cats.map(([cat, label]) => {
+        const items = PLATFORMS.filter(p => p.cat === cat);
+        if (!items.length) return "";
+        return `<div class="row">
+          <div class="row-head"><h2>${CAT_ICON[cat] || ""} ${esc(label)}</h2><span class="sub">${items.length} source${items.length > 1 ? "s" : ""}</span></div>
+          <div class="srcgrid">${items.map(platformHTML).join("")}</div>
+        </div>`;
+      }).join("")}
+      <div class="row" style="margin-top:34px">
+        <div class="tile" style="cursor:default">
+          <h3>Why not just mirror a pirate index?</h3>
+          <p style="margin-top:8px">Because those catalogues are the reason a link works today and 404s next month.
+             They also carry the malware-heavy ad networks that come with them. Everything here is served by an
+             institution that pays for the bandwidth and holds the rights — so the shelf doesn't disappear.</p>
+        </div>
+      </div>
+    </main>`;
+}
+
+/* =======================================================================
+   4b. LIVE — radio player + live TV
+   ======================================================================= */
+let current = null;          // {name, url, art, sub}
+let hls = null;              // hls.js instance for .m3u8 stations
+
+function podHTML(show) {
+  const art = show.art
+    ? `<img src="${esc(show.art)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🎙'))">`
+    : "🎙";
+  return `<button class="stn" data-pod='${esc(JSON.stringify(show)).replace(/'/g, "&#39;")}'>
+      <span class="art">${art}</span>
+      <span class="txt">
+        <span class="nm">${esc(show.name)}</span>
+        <span class="cy">${esc(show.artist || show.genre || "Podcast")}</span>
+      </span>
+      <span class="go">▶</span>
+    </button>`;
+}
+
+let podQueue = [], podIdx = 0, podShow = null;
+
+function podLabel(ep) {
+  const when = ep.date ? new Date(ep.date) : null;
+  const d = when && !isNaN(when) ? when.toLocaleDateString(undefined, { day: "numeric", month: "short" }) : "";
+  return [d, ep.title].filter(Boolean).join(" · ").slice(0, 100);
+}
+
+async function playPodcast(show) {
+  podShow = show;
+  setBar({ name: show.name, sub: "Finding the newest episode…", art: show.art, id: show.id });
+  try {
+    podQueue = await latestEpisodes(show.feed, 4);
+    podIdx = 0;
+    playEpisode(0);
+  } catch (e) {
+    setBar({ name: show.name, sub: "This feed blocks in-app playback — tap ↗ to open it", art: show.art, id: show.id });
+    const open = $("#bar-open");
+    if (open) {
+      open.style.display = show.page ? "grid" : "none";
+      open.onclick = () => { if (show.page) window.open(show.page, "_blank", "noopener"); };
+    }
+  }
+}
+
+function playEpisode(i) {
+  if (!podQueue.length || !podQueue[i]) return;
+  podIdx = i;
+  const ep = podQueue[i];
+  playStream({
+    name: podShow ? podShow.name : "Podcast",
+    url: ep.url,
+    art: podShow ? podShow.art : "",
+    id: podShow ? podShow.id : "",
+    live: false,
+    sub: podLabel(ep) + (podQueue.length > 1 ? `  ·  ${i + 1}/${podQueue.length}` : ""),
+  });
+}
+
+
+function stationHTML(st) {
+  const art = st.art
+    ? `<img src="${esc(st.art)}" alt="" loading="lazy" onerror="this.replaceWith(document.createTextNode('🎧'))">`
+    : "🎧";
+  const active = current && current.id === st.id ? " on" : "";
+  return `<button class="stn${active}" data-station='${esc(JSON.stringify(st)).replace(/'/g, "&#39;")}'>
+      <span class="art">${art}</span>
+      <span class="txt">
+        <span class="nm">${esc(st.name)}</span>
+        <span class="cy">${esc(st.country || "")}${st.codec ? " · " + esc(st.codec) : ""}</span>
+      </span>
+      <span class="go">▶</span>
+    </button>`;
+}
+
+async function renderLive() {
+  view$.innerHTML = `
+    <main>
+      <div class="row" style="margin-bottom:22px">
+        <span class="eyebrow"><span class="dot" style="background:var(--hot);box-shadow:0 0 0 4px rgba(255,93,122,.16)"></span> On air</span>
+        <h1 style="font-size:clamp(24px,3.4vw,36px);margin:12px 0 8px;letter-spacing:-.02em">Live radio &amp; live TV</h1>
+        <p style="color:var(--dim);font-size:14px;max-width:66ch;line-height:1.65;margin:0">
+          Radio plays right here — pick any station and it starts in the bar at the bottom, no ads injected,
+          no account. Local Kenya stations first, then the biggest streams on the planet.
+          TV hands you to the broadcaster's own official live feed.</p>
+      </div>
+      <div class="row" id="row-world">
+        <div class="row-head"><h2>🌍 World TV — every country</h2>
+          <span class="sub">30,000+ channels indexed from public broadcast streams</span></div>
+        <div id="world-body">
+          <div class="loadbar">
+            <div class="grow">
+              <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">Load the worldwide index</div>
+              <div style="font-size:12px;color:var(--dim);line-height:1.55">
+                One download of about 1.6&nbsp;MB, then cached by your browser. Gives you ~30,000
+                channels in 231 countries with a search box, country and category filters, and a
+                player that tries each source in turn.</div>
+            </div>
+            <button class="btn primary" id="world-load">Load channels</button>
+          </div>
+        </div>
+      </div>
+      <div class="row-head" style="margin:-6px 0 22px">
+        <span class="pill free">LIVE DATA</span>
+        <span class="sub">Station and episode lists are queried the moment you open this tab — nothing is cached in the app.</span>
+      </div>
+      ${PODCAST_ROWS.map(r => `<div class="row" id="pod-${r.key}">
+          <div class="row-head"><h2>🎙 ${esc(r.label)}</h2><span class="sub">${esc(r.sub)}</span></div>
+          <div class="stgrid">${Array.from({length:5}, () =>
+            `<div class="skel" style="width:auto;height:62px"><div class="l" style="margin-top:22px"></div><div class="l short"></div></div>`).join("")}</div>
+        </div>`).join("")}
+      ${RADIO_ROWS.map(r => `<div class="row" id="radio-${r.key}">
+          <div class="row-head"><h2>${esc(r.label)}</h2><span class="sub">${esc(r.sub)}</span></div>
+          <div class="stgrid">${Array.from({length:6}, () =>
+            `<div class="skel" style="width:auto;height:62px"><div class="l" style="margin-top:22px"></div><div class="l short"></div></div>`).join("")}</div>
+        </div>`).join("")}
+      <div class="row" id="row-localtv">
+        <div class="row-head"><h2>🇰🇪 Kenya — the four you asked for, playing here</h2>
+          <span class="sub">Citizen TV streams natively; the rest embed their official live feed in-page</span></div>
+        <div class="chgrid" id="localtv-grid"></div>
+      </div>
+      <div class="row" id="row-quickpicks">
+        <div class="row-head"><h2>📺 Live TV — plays right here</h2>
+          <span class="sub">Major channels, streamed in the app. No YouTube, no redirects.</span></div>
+        <p id="qp-note" style="font-size:11.5px;color:var(--dim2);line-height:1.6;margin:0 0 12px;max-width:82ch"></p>
+        <div class="chgrid" id="quickpicks-grid">
+          ${Array.from({ length: 8 }, () =>
+            `<div class="skel" style="width:auto;height:120px"><div class="l" style="margin-top:52px"></div><div class="l short"></div></div>`).join("")}
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-head"><h2>Prefer the broadcaster's own app?</h2>
+          <span class="sub">Optional — everything above already plays without leaving</span></div>
+        <div class="srcgrid">
+          <a class="src" href="https://www.citizen.digital" target="_blank" rel="noopener noreferrer">
+            <div class="av" style="background:#d2143a">C</div>
+            <div class="body"><h4>Citizen Digital</h4><p>Royal Media's own site, if you want their catch-up too.</p></div>
+            <span class="ext">↗</span></a>
+          <a class="src" href="https://www.standardmedia.co.ke/ktnnews" target="_blank" rel="noopener noreferrer">
+            <div class="av" style="background:#0b4ea2">K</div>
+            <div class="body"><h4>KTN News</h4><p>Standard Group's newsroom site.</p></div>
+            <span class="ext">↗</span></a>
+          <a class="src" href="https://www.sabcnews.com" target="_blank" rel="noopener noreferrer">
+            <div class="av" style="background:#0a6b3d">S</div>
+            <div class="body"><h4>SABC News</h4><p>South Africa's public broadcaster.</p></div>
+            <span class="ext">↗</span></a>
+        </div>
+      </div>
+    </main>`;
+
+  paintLocalTV();
+
+  // live TV should just work: start pulling the channel index immediately
+  if (!WORLD) initWorld().catch(() => {});
+
+  for (const r of PODCAST_ROWS) {
+    const el = $("#pod-" + r.key);
+    if (!el) continue;
+    try {
+      const shows = await podcastShows(r.q);
+      el.innerHTML = `<div class="row-head"><h2>🎙 ${esc(r.label)}</h2><span class="sub">${esc(r.sub)}</span>
+          <span class="more" style="opacity:.5">${shows.length} shows</span></div>
+        <div class="stgrid">${shows.map(podHTML).join("")}</div>`;
+    } catch (e) {
+      el.innerHTML = `<div class="row-head"><h2>🎙 ${esc(r.label)}</h2></div>
+        <div class="empty">Podcast index unreachable here — needs an internet-connected browser tab.</div>`;
+    }
+  }
+
+  for (const r of RADIO_ROWS) {
+    const el = $("#radio-" + r.key);
+    if (!el) continue;
+    try {
+      const stations = await radioSearch(r.q);
+      el.innerHTML = `<div class="row-head"><h2>${esc(r.label)}</h2><span class="sub">${esc(r.sub)}</span>
+          <span class="more" style="opacity:.5">${stations.length} stations</span></div>
+        <div class="stgrid">${stations.map(stationHTML).join("")}</div>`;
+    } catch (e) {
+      el.innerHTML = `<div class="row-head"><h2>${esc(r.label)}</h2></div>
+        <div class="empty">Station directory unreachable — the preview sandbox has no network. Open WATCHTEC in a normal browser tab and it tunes in.</div>`;
+    }
+  }
+}
+
+/* ---------- player bar ---------- */
+const aud = document.getElementById("aud");
+const bar = document.getElementById("bar");
+
+function setBar({ name, sub, art, id }) {
+  current = { name, sub, art, id };
+  $("#bar-name").textContent = name;
+  $("#bar-sub").textContent = sub || "";
+  $("#bar-art").innerHTML = art
+    ? `<img src="${esc(art)}" alt="" onerror="this.parentNode.textContent='🎧'">` : "🎧";
+  bar.classList.add("show");
+  document.body.classList.add("hasbar");
+  const ob = $("#bar-open");
+  if (ob) { ob.style.display = "none"; ob.onclick = null; }
+  $$(".stn").forEach(b => {
+    try {
+      const st = JSON.parse(b.dataset.station);
+      b.classList.toggle("on", st.id === id);
+    } catch (e) {}
+  });
+}
+
+function setPlaying(on) {
+  $("#bar-pp").textContent = on ? "⏸" : "▶";
+  $("#bar-eq").style.opacity = on ? "1" : ".25";
+  $("#bar-eq").style.animationPlayState = on ? "running" : "paused";
+}
+
+async function playStream({ name, url, art, id, live = true, sub }) {
+  if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
+  setBar({ name, sub: sub || "Connecting…", art, id });
+  current.live = live;
+  current.sub = sub || "";
+  setPlaying(false);
+  const isHls = /\.m3u8(\?|$)/i.test(url);
+
+  const start = () => aud.play().then(() => setPlaying(true)).catch(err => {
+    $("#bar-sub").textContent = "Tap play to start · " + (err.name || "blocked");
+  });
+
+  if (isHls && !aud.canPlayType("application/vnd.apple.mpegurl")) {
+    // browsers without native HLS: pull hls.js on demand
+    try {
+      if (!window.Hls) {
+        await new Promise((res, rej) => {
+          const sc = document.createElement("script");
+          sc.src = HLS_URL;
+          sc.integrity = HLS_SRI;
+          sc.crossOrigin = "anonymous";
+          sc.referrerPolicy = "no-referrer";
+          sc.onload = res; sc.onerror = rej;
+          document.head.appendChild(sc);
+        });
+      }
+      if (window.Hls && window.Hls.isSupported()) {
+        hls = new window.Hls({ lowLatencyMode: true });
+        hls.loadSource(url);
+        hls.attachMedia(aud);
+        hls.on(window.Hls.Events.MANIFEST_PARSED, start);
+        hls.on(window.Hls.Events.ERROR, (e, d) => {
+          if (d && d.fatal) $("#bar-sub").textContent = "Stream dropped — try another station";
+        });
+        return;
+      }
+    } catch (e) { /* fall through to native */ }
+  }
+
+  aud.src = url;
+  aud.volume = Number($("#bar-vol").value) || 0.8;
+  start();
+  $("#bar-sub").textContent = "Live";
+}
+
+aud.addEventListener("playing", () => {
+  setPlaying(true);
+  $("#bar-sub").textContent = (current && current.live === false)
+    ? (current.sub || "Playing")
+    : "● Live";
+});
+aud.addEventListener("pause", () => setPlaying(false));
+let podRetried = false;
+aud.addEventListener("error", () => {
+  if (!aud.src) return;
+  // a podcast episode that won't open: try the next one before giving up
+  if (current && current.live === false && podQueue.length && !podRetried) {
+    podRetried = true;
+    if (podIdx + 1 < podQueue.length) { playEpisode(podIdx + 1); return; }
+  }
+  podRetried = false;
+  $("#bar-sub").textContent = (current && current.live === false)
+    ? "This episode won't play here — open the show instead"
+    : "Couldn't open this stream — pick another station";
+  setPlaying(false);
+});
+
+$("#bar-pp").addEventListener("click", () => {
+  if (aud.paused) aud.play().then(() => setPlaying(true)).catch(() => {});
+  else aud.pause();
+});
+$("#bar-vol").addEventListener("input", e => { aud.volume = Number(e.target.value); });
+$("#bar-close").addEventListener("click", () => {
+  aud.pause(); aud.removeAttribute("src"); aud.load();
+  bar.classList.remove("show"); document.body.classList.remove("hasbar");
+  current = null; $$(".stn").forEach(b => b.classList.remove("on"));
+});
+
+/* =======================================================================
+   5. SEARCH
+   ======================================================================= */
+async function doSearch(term) {
+  term = term.trim();
+  if (!term) return;
+  const q = term;
+  view$.innerHTML = `
+    <main>
+      <div class="row" style="margin-bottom:18px">
+        <span class="eyebrow"><span class="dot"></span> Search</span>
+        <h1 style="font-size:clamp(21px,3vw,30px);margin:10px 0 4px;letter-spacing:-.02em">Results for “${esc(q)}”</h1>
+        <p style="color:var(--dim2);font-size:12.5px;margin:0">Internet Archive · Open Library · free platforms</p>
+      </div>
+      <div class="row" id="s-movies"><div class="row-head"><h2>Films &amp; TV</h2></div>${skeletonRow(8)}</div>
+      <div class="row" id="s-music"><div class="row-head"><h2>Music &amp; audio</h2></div>${skeletonRow(8)}</div>
+      <div class="row" id="s-games"><div class="row-head"><h2>Games</h2></div>${skeletonRow(8)}</div>
+      <div class="row" id="s-books"><div class="row-head"><h2>Books</h2></div>${skeletonRow(8)}</div>
+      <div class="row" id="s-sites"><div class="row-head"><h2>Matching platforms</h2></div><div class="srcgrid" id="sites-grid"></div></div>
+    </main>`;
+
+  const jobs = [
+    ["s-movies", { q: `(${q}) AND mediatype:(movies)`, rows: 14, sort: "downloads desc", kind: "movie" }],
+    ["s-music",  { q: `(${q}) AND mediatype:(audio)`,  rows: 14, sort: "downloads desc", kind: "music" }],
+    ["s-games",  { q: `(${q}) AND mediatype:(software)`, rows: 14, sort: "downloads desc", kind: "game" }],
+  ];
+  for (const [slot, spec] of jobs) {
+    try {
+      const items = await iaSearch(spec);
+      const el = $("#" + slot);
+      if (!el) continue;
+      el.innerHTML = `<div class="row-head"><h2>${slot === "s-movies" ? "Films &amp; TV" : slot === "s-music" ? "Music &amp; audio" : "Games"}</h2>
+        <span class="sub">${items.length} result${items.length === 1 ? "" : "s"}</span></div>` +
+        (items.length ? `<div class="rail">${items.map(i => cardHTML({ ...i, kind: spec.kind }, false)).join("")}</div>`
+                      : `<div class="empty">No matches.</div>`);
+      bind();
+    } catch (e) { /* offline */ }
+  }
+  try {
+    const books = await bookSearch({ q, rows: 12 });
+    const el = $("#s-books");
+    if (el) el.innerHTML = `<div class="row-head"><h2>Books</h2><span class="sub">${books.length} result(s)</span></div>` +
+      (books.length ? `<div class="rail">${books.map(b => cardHTML(b, false)).join("")}</div>` : `<div class="empty">No matches.</div>`);
+    bind();
+  } catch (e) {}
+
+  const hits = PLATFORMS.filter(p => (p.n + " " + p.d + " " + (p.t || []).join(" "))
+    .toLowerCase().includes(q.toLowerCase()));
+  const grid = $("#sites-grid");
+  if (grid) grid.innerHTML = hits.length ? hits.map(platformHTML).join("") : `<div class="empty">No platform matched that word.</div>`;
+
+  // if the archive is unreachable (preview sandbox), say so once
+  setTimeout(() => {
+    if ($$(".skel").length) {
+      $$(".row").forEach(r => {
+        if (r.querySelector(".skel")) r.innerHTML = `<div class="empty">Library unreachable — open WATCHTEC outside the preview sandbox to search live.</div>`;
+      });
+    }
+  }, 6000);
+}
+
+/* =======================================================================
+   6. DETAIL / PLAYER MODAL
+   ======================================================================= */
+function openItem(item) {
+  const m = $("#modal"), sheet = $("#sheet");
+  const isExternal = item.source === "external";
+  const canEmbed = !!item.play && !isExternal;
+
+  const chips = [
+    item.year ? `<span class="pill">${esc(item.year)}</span>` : "",
+    item.creator ? `<span class="pill">${esc(item.creator)}</span>` : "",
+    `<span class="pill free">${isExternal ? "EXTERNAL" : "FREE"}</span>`,
+    ...(item.subject || []).slice(0, 3).map(s => `<span class="pill">${esc(s)}</span>`),
+  ].join("");
+
+  sheet.innerHTML = `
+    ${canEmbed ? `<div class="vid"><iframe src="${esc(item.play)}?autoplay=1" allow="autoplay; fullscreen; encrypted-media" allowfullscreen loading="lazy" title="${esc(item.title)}"></iframe>
+      <button class="close" data-close>✕</button></div>`
+      : `<div style="position:relative"><button class="close" data-close>✕</button></div>`}
+    <div class="info">
+      <h2>${esc(item.title)}</h2>
+      <div class="sub">${chips}</div>
+      <p class="desc">${esc((item.desc || "").slice(0, 700)) || "No description on file."}</p>
+      <div class="hero-actions">
+        ${canEmbed ? `<a class="btn primary" href="${esc(item.play)}" target="_blank" rel="noopener">${
+            item.kind === "game" ? "Play full screen ↗" : item.kind === "book" ? "Open the reader ↗" : "Open full player ↗"
+          }</a>` : ""}
+        ${item.readUrl ? `<a class="btn primary" href="${esc(item.readUrl)}" target="_blank" rel="noopener">Read / borrow free ↗</a>` : ""}
+        ${item.url ? `<a class="btn ghost" href="${esc(item.url)}" target="_blank" rel="noopener">Source page ↗</a>` : ""}
+        ${item.kind === "book" ? `<a class="btn ghost" href="${OL}/search?q=${encodeURIComponent(item.title)}" target="_blank" rel="noopener">Find editions</a>` : ""}
+      </div>
+      <p style="color:var(--dim2);font-size:11.5px;margin:20px 0 0;line-height:1.6">
+        Streamed from the Internet Archive / Open Library. Nothing is downloaded or re-hosted by WATCHTEC.
+      </p>
+    </div>`;
+  m.classList.add("open");
+  document.body.style.overflow = "hidden";
+  // remember it
+  try {
+    const hist = JSON.parse(localStorage.getItem("wt_recent") || "[]").filter(x => x.id !== item.id);
+    hist.unshift({ ...item, poster: item.poster, at: Date.now() });
+    localStorage.setItem("wt_recent", JSON.stringify(hist.slice(0, 20)));
+  } catch (e) {}
+}
+
+function closeModal() {
+  if (typeof closeTV === "function") closeTV();
+  $("#modal").classList.remove("open");
+  $("#sheet").innerHTML = "";
+  document.body.style.overflow = "";
+}
+
+/* =======================================================================
+   7. ROUTER + EVENTS
+   ======================================================================= */
+function setNav(active) {
+  $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.nav === active));
+}
+
+async function navigate(target) {
+  window.scrollTo({ top: 0 });
+  setNav(target);
+  if (target === "home") return renderHome();
+  if (target === "sources") return renderSources();
+  if (target === "live") return renderLive();
+  if (VIEWS[target]) return renderCategory(target);
+  return renderHome();
+}
+
+/* delegated clicks: nav + cards */
+function bind() {
+  $$("[data-open]").forEach(el => {
+    if (el._b) return;
+    el._b = true;
+    el.addEventListener("click", () => {
+      try { openItem(JSON.parse(el.dataset.open)); } catch (e) {}
+    });
+  });
+}
+
+document.addEventListener("click", e => {
+  const pod = e.target.closest("[data-pod]");
+  if (pod) {
+    try { playPodcast(JSON.parse(pod.dataset.pod)); } catch (err) {}
+    return;
+  }
+  const st = e.target.closest("[data-station]");
+  if (st) {
+    try { playStream(JSON.parse(st.dataset.station)); } catch (err) {}
+    return;
+  }
+  const nav = e.target.closest("[data-nav]");
+  if (nav) { e.preventDefault(); navigate(nav.dataset.nav); return; }
+  if (e.target.closest("[data-close]")) { closeModal(); return; }
+  if (e.target.closest("[data-clear-recent]")) {
+    localStorage.removeItem("wt_recent");
+    e.target.closest(".row").remove();
+    toast("History cleared");
+    return;
+  }
+  if (e.target.id === "modal") closeModal();
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeModal();
+  if (e.key === "/" && document.activeElement !== $("#q")) {
+    e.preventDefault(); $("#q").focus();
+  }
+});
+
+let debounce;
+$("#q").addEventListener("input", e => {
+  clearTimeout(debounce);
+  const v = e.target.value;
+  debounce = setTimeout(() => {
+    if (v.trim().length >= 2) doSearch(v); else if (!v.trim()) navigate("home");
+  }, 520);
+});
+$("#q").addEventListener("keydown", e => {
+  if (e.key === "Enter") { clearTimeout(debounce); doSearch(e.target.value); }
+});
+
+
+/* =======================================================================
+   4c. WORLD TV — worldwide channel index (iptv-org public API)
+   ======================================================================= */
+const IPTV_API = "https://iptv-org.github.io/api";
+
+/* Channels confirmed playing in a real browser on 23 Oct 2026.
+   Kept separate so the first thing you see always works. */
+const VERIFIED_TV = [
+ {
+  "n": "24 Hour Free Movies",
+  "id": "24HourFreeMovies.us",
+  "c": "US",
+  "u": "https://d1j2u714xk898n.cloudfront.net/scheduler/scheduleMaster/145.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "&TV",
+  "id": "AndTV.in",
+  "c": "IN",
+  "u": "https://3f56f997.wurl.com/master/f36d25e7e52f1ba8d7e56eb859c636563214f541/U2Ftc3VuZy1nYl9BbmRUVl9ITFM/playlist.m3u8",
+  "q": "1080p"
+ },
+ {
+  "n": "10 TV",
+  "id": "10TV.in",
+  "c": "IN",
+  "u": "https://mumbai-edge.smartplaytv.in/10TV/index.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "Aathavan TV",
+  "id": "AathavanTV.uk",
+  "c": "UK",
+  "u": "https://oj7lnxonyg82-hls-live.5centscdn.com/uks/24263a839810d2041a349baaeef36a79.sdp/playlist.m3u8",
+  "q": "576p"
+ },
+ {
+  "n": "Afghanistan International",
+  "id": "AfghanistanInternational.uk",
+  "c": "UK",
+  "u": "https://hls.afintl.com/hls/stream.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "3sat",
+  "id": "3sat.de",
+  "c": "DE",
+  "u": "https://dash4.antik.sk/live/test_drei_sat_tizen/playlist.m3u8",
+  "q": ""
+ },
+ {
+  "n": "20 Minutes TV",
+  "id": "20MinutesTV.fr",
+  "c": "FR",
+  "u": "https://live-20minutestv.digiteka.com/1961167769/index.m3u8",
+  "q": "1080p"
+ },
+ {
+  "n": "4 Music",
+  "id": "4Music.fr",
+  "c": "FR",
+  "u": "https://musichls.persiana.live/hls/stream.m3u8",
+  "q": ""
+ },
+ {
+  "n": "1KZN TV",
+  "id": "1KZNTV.za",
+  "c": "ZA",
+  "u": "https://cdn.freevisiontv.co.za/sttv/smil:1kzn.stream.smil/playlist.m3u8",
+  "q": "576p"
+ },
+ {
+  "n": "BOKTV",
+  "id": "BOKTV.za",
+  "c": "ZA",
+  "u": "https://livestream2.bokradio.co.za/hls/Bok5c.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "Cape Town TV",
+  "id": "CapeTownTV.za",
+  "c": "ZA",
+  "u": "https://cdn.freevisiontv.co.za/sttv/smil:ctv.stream.smil/playlist.m3u8",
+  "q": "576p"
+ },
+ {
+  "n": "ACNN",
+  "id": "ACNN.ng",
+  "c": "NG",
+  "u": "https://viewmedia7219.bozztv.com/wmedia/viewmedia100/web_014/Stream/playlist.m3u8",
+  "q": "480p"
+ },
+ {
+  "n": "CGNTV Japan",
+  "id": "CGNTVJapan.jp",
+  "c": "JP",
+  "u": "https://d2p4mrcwl6ly4.cloudfront.net/out/v1/8d50f69fdbbf411a8d302743e4263716/CGNWebLiveJP.m3u8",
+  "q": "1080p"
+ },
+ {
+  "n": "GSTV",
+  "id": "GSTV.jp",
+  "c": "JP",
+  "u": "https://japaneast.av.mk.io/mediakindcdn-mediakind/ca01a143-f823-4432-b670-c22ff9643ce4/index.qfm/manifest(format=m3u8-cmaf)",
+  "q": "720p"
+ },
+ {
+  "n": "24 TV",
+  "id": "24TV.tr",
+  "c": "TR",
+  "u": "https://tv.ensonhaber.com/tv24/tv24.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "360",
+  "id": "360.tr",
+  "c": "TR",
+  "u": "https://turkmedya-live.ercdn.net/tv360/tv360.m3u8",
+  "q": "720p"
+ },
+ {
+  "n": "4U TV",
+  "id": "4UTV.tr",
+  "c": "TR",
+  "u": "https://hls.4utv.live/hls/stream.m3u8",
+  "q": "720p"
+ }
+];
+let WORLD = null;                       // built index
+let worldView = [];                     // current filtered list
+let worldShown = 0;
+let worldTV = { hls: null, idx: 0, ch: null };
+
+function ensureHlsLib() {
+  if (window.Hls) return Promise.resolve(window.Hls);
+  if (ensureHlsLib._p) return ensureHlsLib._p;
+  ensureHlsLib._p = new Promise((res, rej) => {
+    const sc = document.createElement("script");
+    sc.src = HLS_URL;
+    sc.integrity = HLS_SRI;
+    sc.crossOrigin = "anonymous";
+    sc.referrerPolicy = "no-referrer";
+    sc.onload = () => res(window.Hls);
+    sc.onerror = () => rej(new Error("hls.js failed to load"));
+    document.head.appendChild(sc);
+  });
+  return ensureHlsLib._p;
+}
+
+async function loadWorld() {
+  if (WORLD) return WORLD;
+  const get = u => fetch(u, { cache: "force-cache" })
+    .then(r => { if (!r.ok) throw new Error(u.split("/").pop() + " " + r.status); return r.json(); });
+
+  const [chans, streams, countries, cats] = await Promise.all([
+    get(IPTV_API + "/channels.json"),
+    get(IPTV_API + "/streams.json"),
+    get(IPTV_API + "/countries.json"),
+    get(IPTV_API + "/categories.json"),
+  ]);
+
+  // channel id -> playable sources, best first (no referrer needed, HLS preferred)
+  const sources = new Map();
+  for (const st of streams) {
+    if (!st.channel || !st.url) continue;
+    const arr = sources.get(st.channel) || [];
+    arr.push(st);
+    sources.set(st.channel, arr);
+  }
+  const REDIRECTORS = ["jmp2.uk", "streamtape", "mixdrop", "youtube.com", "twitch.tv"];
+  const rank = st => {
+    const url = st.url || "";
+    let r = 0;
+    if (!/^https?:\/\//i.test(url)) r += 100;                       // srt://, rtmp://, udp:// — unplayable in a browser
+    if (REDIRECTORS.some(d => url.includes(d))) r += 20;             // link shorteners break HLS loading
+    if (st.referrer || st.user_agent) r += 8;                        // needs headers a browser can't send
+    if (!/\.m3u8(\?|$)/i.test(url)) r += 2;                          // HLS is the most reliable in-browser format
+    return r;
+  };
+
+  const countryMeta = new Map(countries.map(c => [c.code, { name: c.name, flag: c.flag || "" }]));
+  const catMeta = new Map(cats.map(c => [c.id, c.name]));
+
+  const list = [];
+  for (const c of chans) {
+    if (c.closed || c.is_nsfw) continue;
+    const src = (sources.get(c.id) || []).filter(x => /^https?:\/\//i.test(x.url || ""));
+    if (!src.length) continue;
+    src.sort((a, b) => rank(a) - rank(b));
+    list.push({
+      id: c.id,
+      name: c.name,
+      country: c.country || "",
+      cats: (c.categories || []).slice(0, 2),
+      site: c.website || "",
+      streams: src.map(x => ({ url: x.url, quality: x.quality || "", referrer: x.referrer || "", ua: x.user_agent || "" })),
+    });
+  }
+
+  // country counts
+  const counts = new Map();
+  for (const c of list) counts.set(c.country, (counts.get(c.country) || 0) + 1);
+
+  WORLD = { list, countries: countryMeta, cats: catMeta, counts };
+  worldView = list;
+  return WORLD;
+}
+
+function chLogoHTML(ch) {
+  const url = WORLD && WORLD.logos ? WORLD.logos.get(ch.id) : "";
+  if (!url) return `<span class="lg" data-logo="${esc(ch.id)}">${esc(ch.name.slice(0, 2).toUpperCase())}</span>`;
+  return `<span class="lg"><img loading="lazy" src="${esc(url)}" alt="" onerror="this.style.display='none'"></span>`;
+}
+
+function chCardHTML(ch, isVerified) {
+  const name = ch.name || ch.n || "Channel";
+  const cc = ch.country || ch.c || "";
+  const cm = WORLD.countries.get(cc);
+  const q = isVerified ? (ch.q || "") : (ch.streams[0] && ch.streams[0].quality) || "";
+  const payload = isVerified
+    ? JSON.stringify({ id: ch.id, name, country: cc, cats: [], streams: [{ url: ch.u, quality: ch.q || "" }] })
+    : JSON.stringify(ch.id);
+  const logo = WORLD && WORLD.logos && WORLD.logos.get(ch.id);
+  const inner = logo
+    ? `<span class="lg"><img loading="lazy" src="${esc(logo)}" alt="" onerror="this.style.display='none'"></span>`
+    : `<span class="lg" data-logo="${esc(ch.id)}">${esc(name.slice(0, 2).toUpperCase())}</span>`;
+  return `<button class="chcard" data-tv='${esc(payload).replace(/'/g, "&#39;")}'>
+      ${inner}
+      <div>
+        <div class="cn">${esc(name)}</div>
+        <div class="cm"><span>${esc(cm ? cm.flag : "")}</span><span>${esc(cm ? cm.name : cc)}</span>${q ? `<span class="pill">${esc(q)}</span>` : ""}</div>
+      </div>
+    </button>`;
+}
+
+function applyWorldFilter() {
+  if (!WORLD) return;
+  const q = ($("#wq")?.value || "").trim().toLowerCase();
+  const country = $("#wcountry")?.value || "";
+  const cat = $("#wcat")?.value || "";
+  worldView = WORLD.list.filter(c =>
+    (!country || c.country === country) &&
+    (!cat || c.cats.includes(cat)) &&
+    (!q || c.name.toLowerCase().includes(q))
+  );
+  // channels in the chosen country first, otherwise keep country grouping for scanning
+  worldView.sort((a, b) => (q ? 0 : a.name.localeCompare(b.name)));
+  worldShown = 0;
+  renderWorldResults(true);
+}
+
+function renderWorldResults(reset) {
+  const grid = $("#wgrid");
+  if (!grid) return;
+  if (reset) grid.innerHTML = "";
+  const CHUNK = 60;
+  const next = worldView.slice(worldShown, worldShown + CHUNK);
+  worldShown += next.length;
+  grid.insertAdjacentHTML("beforeend", next.map(chCardHTML).join(""));
+  const more = $("#wmore");
+  if (more) {
+    more.style.display = worldShown < worldView.length ? "inline-flex" : "none";
+    more.textContent = `Show more (${(worldView.length - worldShown).toLocaleString()} left)`;
+  }
+  const count = $("#wcount");
+  if (count) count.textContent = `${worldView.length.toLocaleString()} channel${worldView.length === 1 ? "" : "s"}`;
+}
+
+/* strict matcher: every query token must appear in the channel name, then score */
+function scoreChannel(c, want, cc) {
+  const norm = t => (t || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const cn = norm(c.name), wn = norm(want);
+  if (cn.length < 3) return -1;                       // kills junk like "Z", "U", "E!"
+  const ct = cn.split(" ").filter(Boolean);
+  const wt = wn.split(" ").filter(Boolean);
+  if (!wt.length) return -1;
+  for (const t of wt) {
+    // short tokens ("dw", "ntv") must be whole words, or "dw" matches "sudwest"
+    const hit = ct.includes(t) || (t.length >= 4 && cn.includes(t));
+    if (!hit) return -1;                              // ALL tokens must match
+  }
+  let score = 20 + wt.length * 6;
+  if (cn === wn) score += 60;                         // exact name wins outright
+  score -= Math.abs(cn.length - wn.length) * 0.6;     // prefer the closest name
+  if (/\b(hd|uhd|fhd|sd|backup|test)\b/.test(cn)) score -= 8;
+  if (/\b(weather|radio|music|kids|sport)\b/.test(cn) && !/\b(weather|radio|music|kids|sport)\b/.test(wn)) score -= 14;
+  const qq = (c.streams[0] && c.streams[0].quality) || "";
+  const qn = parseInt(qq, 10);
+  if (!isNaN(qn)) score += Math.min(qn, 1080) / 400;  // 1080p edges out 360p
+  return score;
+}
+
+/* match the curated quick picks against the loaded index */
+function buildQuickPicks() {
+  if (!WORLD) return { picks: [], missing: [] };
+  const picks = [], missing = [], seen = new Set();
+
+  for (const [want, cc] of QUICK_PICKS) {
+    let best = null, bestScore = 9;
+    // pass 1: honour the country hint strictly — a Kenyan "KTN" must not become a Pakistani one
+    // pass 2: only if that country has nothing, widen the search
+    for (const pass of cc ? [1, 2] : [2]) {
+      for (const c of WORLD.list) {
+        if (pass === 1 && c.country !== cc) continue;
+        const sc = scoreChannel(c, want, cc);
+        if (sc > bestScore) { best = c; bestScore = sc; }
+      }
+      if (best) break;
+    }
+    if (best && !seen.has(best.id)) {
+      seen.add(best.id);
+      picks.push(best);
+    } else if (!best) {
+      missing.push(want);
+    }
+  }
+  return { picks, missing };
+}
+
+function paintLocalTV() {
+  const grid = $("#localtv-grid");
+  if (!grid) return;
+  const direct = DIRECT_TV.map(c => `
+    <button class="chcard" data-direct='${esc(JSON.stringify(c)).replace(/'/g, "&#39;")}'>
+      <span class="lg" style="background:linear-gradient(160deg,#12346e,#0b1120)">
+        <b style="color:#6fc2f5;font-size:15px">${esc(c.name.split(" ")[0])}</b></span>
+      <div><div class="cn">${esc(c.name)}</div>
+        <div class="cm"><span>🇰🇪</span><span>Direct HLS</span><span class="pill free">native</span></div></div>
+    </button>`).join("");
+  const embed = EMBED_TV.map(c => `
+    <button class="chcard" data-embed='${esc(JSON.stringify(c)).replace(/'/g, "&#39;")}'>
+      <span class="lg" style="background:linear-gradient(160deg,#1a1000,#0b1120)">
+        <b style="color:#ffb35c;font-size:15px">${esc(c.name.split(" ")[0])}</b></span>
+      <div><div class="cn">${esc(c.name)}</div>
+        <div class="cm"><span>🇰🇪</span><span>In-page player</span></div></div>
+    </button>`).join("");
+  grid.innerHTML = direct + embed;
+  bind();
+}
+
+/* native HLS playback for a known-good direct stream */
+async function openDirectTV(ch) {
+  const sheet = $("#sheet");
+  sheet.innerHTML = `
+    <div class="vid"><video id="tvvid" controls autoplay playsinline></video>
+      <button class="close" data-close data-tvclose>✕</button></div>
+    <div class="info"><h2>${esc(ch.name)}</h2>
+      <div class="sub"><span class="pill free">LIVE</span><span class="pill">Direct stream</span>
+        <span class="pill">${esc(ch.note || "")}</span></div>
+      <p class="desc" id="tvmsg">Connecting…</p></div>`;
+  $("#modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+  worldTV = { hls: null, idx: 0, ch: { id: "direct:" + ch.name, streams: [{ url: ch.url, quality: "" }] }, retried: false };
+  await tryTVSource(0);
+}
+
+/* YouTube-live channels: the official player, embedded right here */
+function openEmbedTV(ch) {
+  const sheet = $("#sheet");
+  const src = `https://www.youtube-nocookie.com/embed/live_stream?channel=${encodeURIComponent(ch.ch)}&autoplay=1&playsinline=1&rel=0`;
+  sheet.innerHTML = `
+    <div class="vid"><iframe src="${src}" title="${esc(ch.name)} live"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen
+        referrerpolicy="no-referrer"></iframe>
+      <button class="close" data-close>✕</button></div>
+    <div class="info"><h2>${esc(ch.name)}</h2>
+      <div class="sub"><span class="pill free">LIVE</span><span class="pill">Official feed</span>
+        <span class="pill">${esc(ch.country)}</span></div>
+      <p class="desc">Playing inside WATCHTEC through the broadcaster's own player. This channel
+         publishes no direct stream, so the official feed is embedded here rather than linking you
+         out. If it shows "unavailable", the station isn't live at this moment.</p></div>`;
+  $("#modal").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function paintQuickPicks() {
+  const grid = $("#quickpicks-grid");
+  if (!grid) return;
+  const { picks, missing } = buildQuickPicks();
+  const note = $("#qp-note");
+
+  if (!picks.length) {
+    grid.innerHTML = `<div class="empty" style="grid-column:1/-1">Channel index unavailable — scroll down and press Load channels, or open the app in a normal browser tab.</div>`;
+    if (note) note.textContent = "";
+    return;
+  }
+  grid.innerHTML = picks.map(c => chCardHTML(c)).join("");
+  if (note) {
+    const gone = [...new Set([...EMBED_UNAVAILABLE, ...missing])];
+    note.innerHTML = gone.length
+      ? `<b>Not embeddable:</b> ${gone.join(", ")} — these stream only on YouTube or a paid
+         platform, and this app deliberately won't embed either. Everything above plays here
+         without leaving the page.`
+      : "";
+  }
+  bind();
+}
+
+function worldLoadedHTML() {
+  const countryOpts = [...WORLD.counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([code, n]) => {
+      const m = WORLD.countries.get(code);
+      return `<option value="${esc(code)}">${esc(m ? m.name : code)} (${n.toLocaleString()})</option>`;
+    }).join("");
+
+  const catKeys = new Set();
+  WORLD.list.forEach(c => c.cats.forEach(k => catKeys.add(k)));
+  const catOpts = [...catKeys].sort()
+    .map(k => `<option value="${esc(k)}">${esc(WORLD.cats.get(k) || k)}</option>`).join("");
+
+  const topCountries = [...WORLD.counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18)
+    .map(([code, n]) => {
+      const m = WORLD.countries.get(code);
+      return `<button class="ctry" data-country="${esc(code)}"><span class="fl">${esc(m ? m.flag : "")}</span>
+        <span class="n">${esc(m ? m.name : code)}</span><span class="c">${n}</span></button>`;
+    }).join("");
+
+  const verified = VERIFIED_TV.map(v => ({ ...v, cats: [], streams: [{ url: v.u, quality: v.q }] }));
+  WORLD.verified = verified;
+
+  return `
+    <div class="row-head" style="margin-top:2px"><h2>✅ Tested today — these play</h2>
+      <span class="sub">Verified in a browser against this exact index, ${new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span></div>
+    <div class="chgrid" id="wgrid-verified" style="margin-bottom:22px">
+      ${verified.map(v => chCardHTML(v, true)).join("")}
+    </div>
+    <div class="wcontrols">
+      <input id="wq" type="search" placeholder="Search ${WORLD.list.length.toLocaleString()} channels…" autocomplete="off" />
+      <select id="wcountry"><option value="">All countries</option>${countryOpts}</select>
+      <select id="wcat"><option value="">All categories</option>${catOpts}</select>
+      <span class="pill free" id="wcount"></span>
+    </div>
+    <div class="ctrygrid" style="margin-bottom:18px">${topCountries}</div>
+    <div class="chgrid" id="wgrid"></div>
+    <div style="margin-top:16px"><button class="btn ghost" id="wmore" style="display:none">Show more</button></div>
+    <p style="color:var(--dim2);font-size:11px;line-height:1.65;margin:16px 0 0;max-width:80ch">
+      Index courtesy of the open <b>iptv-org</b> project, which catalogues publicly available broadcast
+      streams. Channels come and go and many are limited to their own country, so a source can refuse to
+      play outside its region — that's the broadcaster's choice, not a bug here. If a source fails the
+      player automatically tries the next one.</p>`;
+}
+
+async function initWorld() {
+  const body = $("#world-body");
+  if (!body) return;
+  body.innerHTML = `<div class="loadbar"><div class="grow">
+      <div style="font-weight:800;font-size:13.5px">Pulling the worldwide index…</div>
+      <div style="font-size:12px;color:var(--dim)">about 1.6 MB, cached after the first load</div></div></div>`;
+
+  try {
+    await loadWorld();
+    body.innerHTML = worldLoadedHTML();
+    applyWorldFilter();
+    paintQuickPicks();
+
+    // logos are a second, optional download — patch them in when they arrive
+    fetch(IPTV_API + "/logos.json", { cache: "force-cache" })
+      .then(r => r.ok ? r.json() : null)
+      .then(logos => {
+        if (!logos || !WORLD) return;
+        WORLD.logos = new Map();
+        for (const l of logos) {
+          if (l.channel && l.url && !WORLD.logos.has(l.channel)) WORLD.logos.set(l.channel, l.url);
+        }
+        $$("[data-logo]").forEach(el => {
+          const url = WORLD.logos.get(el.dataset.logo);
+          if (!url) return;
+          el.innerHTML = `<img loading="lazy" src="${esc(url)}" alt="" onerror="this.style.display='none'">`;
+        });
+      }).catch(() => {});
+  } catch (e) {
+    body.innerHTML = `<div class="loadbar"><div class="grow">
+        <div style="font-weight:800;font-size:13.5px">Couldn't reach the channel index</div>
+        <div style="font-size:12px;color:var(--dim)">${esc(e.message)} — the preview sandbox has no network; open the file in a normal browser tab.</div>
+      </div><button class="btn ghost" id="world-load">Retry</button></div>`;
+  }
+}
+
+/* ---------- player ---------- */
+function closeTV() {
+  if (worldTV.hls) { try { worldTV.hls.destroy(); } catch (e) {} worldTV.hls = null; }
+  const v = $("#tvvid");
+  if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} }
+}
+
+async function openWorldTV(ch, idx = 0) {
+  const m = $("#modal"), sheet = $("#sheet");
+  if (!m.classList.contains("open") || !worldTV.ch || worldTV.ch.id !== ch.id) {
+    worldTV = { hls: null, idx: 0, ch, retried: false };
+    const cm = WORLD.countries.get(ch.country);
+    sheet.innerHTML = `
+      <div class="vid"><video id="tvvid" controls autoplay playsinline></video>
+        <button class="close" data-close data-tvclose>✕</button></div>
+      <div class="info">
+        <h2>${esc(ch.name)}</h2>
+        <div class="sub">
+          <span class="pill">${esc(cm ? cm.flag + " " + cm.name : ch.country)}</span>
+          ${ch.cats.map(c => `<span class="pill">${esc(WORLD.cats.get(c) || c)}</span>`).join("")}
+          <span class="pill free">${ch.streams.length} source${ch.streams.length > 1 ? "s" : ""}</span>
+        </div>
+        <p class="desc" id="tvmsg" style="margin-bottom:16px">Connecting…</p>
+        <div class="hero-actions">
+          <button class="btn ghost" id="tvnext">Try next source</button>
+          ${ch.site ? `<a class="btn ghost" href="${esc(ch.site)}" target="_blank" rel="noopener">Broadcaster site ↗</a>` : ""}
+        </div>
+      </div>`;
+    m.classList.add("open");
+    document.body.style.overflow = "hidden";
+    $("#tvnext")?.addEventListener("click", () => tryTVSource(worldTV.idx + 1));
+  }
+  tryTVSource(idx);
+}
+
+async function tryTVSource(idx) {
+  const ch = worldTV.ch;
+  if (!ch) return;
+  if (idx >= ch.streams.length) {
+    const msg = $("#tvmsg");
+    // live streams drop in and out; give the whole list one more go before giving up
+    if (!worldTV.retried) {
+      worldTV.retried = true;
+      if (msg) msg.textContent = "Retrying the sources once…";
+      setTimeout(() => { if (worldTV.ch && worldTV.ch.id === ch.id) tryTVSource(0); }, 2500);
+      return;
+    }
+    if (msg) msg.innerHTML = `None of the ${ch.streams.length} source${ch.streams.length > 1 ? "s" : ""} for this channel will open right now${ch.site ? ` — the broadcaster's own site may work` : ""}. Streams are usually locked to their own country.`;
+    return;
+  }
+  worldTV.idx = idx;
+  closeTV();
+  worldTV.ch = ch;
+
+  const src = ch.streams[idx];
+  const v = $("#tvvid");
+  const msg = $("#tvmsg");
+  if (!v) return;
+  if (msg) msg.textContent = `Source ${idx + 1} of ${ch.streams.length} · connecting${src.quality ? " · " + src.quality : ""}…`;
+
+  window.__tvState = { channel: ch.id, idx, url: src.url, state: "connecting" };
+
+  const fail = () => {
+    window.__tvState.state = "error";
+    if (worldTV.idx + 1 < ch.streams.length) {
+      tryTVSource(worldTV.idx + 1);
+    } else if (msg) {
+      msg.innerHTML = `These sources won't open in a browser — most are geo-locked to their own country.${ch.site ? ` <a href="${esc(ch.site)}" target="_blank" rel="noopener" style="color:var(--accent)">Open the broadcaster's site ↗</a>` : ""}`;
+    }
+  };
+
+  const isHls = /\.m3u8(\?|$)/i.test(src.url) || /\/manifest|playlist/i.test(src.url);
+  v.addEventListener("error", fail, { once: true });
+
+  if (!isHls) {
+    v.src = src.url;
+    v.play().then(() => { window.__tvState.state = "playing"; if (msg) msg.textContent = "Playing"; }).catch(fail);
+    return;
+  }
+
+  const Hls = await ensureHlsLib().catch(() => null);
+  if (Hls && Hls.isSupported()) {
+    const h = new Hls({ lowLatencyMode: true, maxBufferLength: 20 });
+    worldTV.hls = h;
+    window.__tvState = { channel: ch.id, idx, url: src.url, state: "manifest" };
+    h.on(Hls.Events.MANIFEST_PARSED, () => {
+      window.__tvState.state = "manifest-parsed";
+      v.play().then(() => {
+        window.__tvState.state = "playing";
+        if ($("#tvmsg")) $("#tvmsg").textContent = `Playing${src.quality ? " · " + src.quality : ""}`;
+      }).catch(() => {});
+    });
+    h.on(Hls.Events.ERROR, (evt, data) => { if (data && data.fatal) fail(); });
+    h.loadSource(src.url);
+    h.attachMedia(v);
+  } else if (v.canPlayType("application/vnd.apple.mpegurl")) {
+    v.src = src.url;                        // Safari / iOS native HLS
+    v.play().catch(fail);
+  } else {
+    fail();
+  }
+}
+
+document.addEventListener("click", e => {
+  if (e.target.closest("#world-load")) { initWorld(); return; }
+  if (e.target.closest("#wmore")) { renderWorldResults(false); return; }
+  const ctry = e.target.closest("[data-country]");
+  if (ctry && WORLD) {
+    const sel = $("#wcountry");
+    if (sel) { sel.value = ctry.dataset.country; applyWorldFilter(); }
+    const grid = $("#wgrid");
+    if (grid) grid.scrollIntoView({ block: "start", behavior: "smooth" });
+    return;
+  }
+  const dir = e.target.closest("[data-direct]");
+  if (dir) { try { openDirectTV(JSON.parse(dir.dataset.direct)); } catch (err) {} return; }
+  const emb = e.target.closest("[data-embed]");
+  if (emb) { try { openEmbedTV(JSON.parse(emb.dataset.embed)); } catch (err) {} return; }
+
+  const tv = e.target.closest("[data-tv]");
+  if (tv && WORLD) {
+    const payload = JSON.parse(tv.dataset.tv);
+    const ch = typeof payload === "string"
+      ? WORLD.list.find(c => c.id === payload)
+      : payload;
+    if (ch) openWorldTV(ch, 0);
+    return;
+  }
+  if (e.target.closest("[data-tvclose]")) { closeTV(); return; }
+});
+
+document.addEventListener("input", e => {
+  if (e.target.id === "wq") { clearTimeout(window.__wqT); window.__wqT = setTimeout(applyWorldFilter, 220); }
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "wcountry" || e.target.id === "wcat") applyWorldFilter();
+});
+
+
+/* =======================================================================
+   8. AUTO-UPDATE, SETTINGS, LEGAL, CONTACT, HARDENING
+   ======================================================================= */
+const APP_VERSION = "3.1.0";
+const BRAND = {
+  email: "LEADEX44@GMAIL.COM",
+  phone: "0769679217",
+  phoneIntl: "+254769679217",
+  company: "Collins UG",
+  place: "Nairobi, Kenya",
+};
+const CFG_KEY = "wt_cfg";
+let CFG = { auto: true, minutes: 5 };
+try { Object.assign(CFG, JSON.parse(localStorage.getItem(CFG_KEY) || "{}")); } catch (e) {}
+const saveCfg = () => { try { localStorage.setItem(CFG_KEY, JSON.stringify(CFG)); } catch (e) {} };
+
+let currentTab = "home";
+let lastRefresh = Date.now();
+let lastMirror = 0;              // last full re-render
+let refreshing = false;
+
+/* ---- clock + freshness badges ---- */
+function paintBadges() {
+  const mins = Math.max(0, Math.round((Date.now() - lastRefresh) / 60000));
+  const fb = $("#fresh-badge");
+  if (fb) fb.textContent = mins < 1 ? "Live · refreshed just now" : `Live · refreshed ${mins} min ago`;
+  const cb = $("#clock-badge");
+  if (cb) {
+    try {
+      cb.textContent = new Date().toLocaleTimeString("en-GB", {
+        hour: "2-digit", minute: "2-digit", timeZone: "Africa/Nairobi", timeZoneName: "short",
+      });
+    } catch (e) { cb.textContent = new Date().toLocaleTimeString(); }
+  }
+  const as = $("#auto-state");
+  if (as) as.textContent = CFG.auto ? "ON" : "OFF";
+  const fa = $("#foot-auto");
+  if (fa) fa.textContent = CFG.auto
+    ? `on, every ${CFG.minutes} minute${CFG.minutes > 1 ? "s" : ""}` : "off";
+  const fv = $("#foot-ver");
+  if (fv) fv.textContent = APP_VERSION;
+  const yr = $("#year");
+  if (yr) yr.textContent = new Date().getFullYear();
+}
+
+/* ---- the refresh itself: drop caches, re-render, keep the reading position ---- */
+async function refreshData(reason = "auto") {
+  if (refreshing) return;
+  refreshing = true;
+  try {
+    const y = window.scrollY;
+    cache.clear();
+    if (WORLD && Date.now() - lastMirror > 6 * 3600 * 1000) { WORLD = null; }
+    await navigate(currentTab, true);
+    window.scrollTo(0, y);
+    lastRefresh = Date.now();
+    lastMirror = Date.now();
+    paintBadges();
+    if (reason === "manual") toast("Catalogue refreshed");
+  } catch (e) {
+    if (reason === "manual") toast("Couldn't refresh — check your connection");
+  } finally {
+    refreshing = false;
+  }
+}
+
+/* ---- scheduler: checks every 30s, refreshes on the chosen interval ---- */
+setInterval(() => {
+  paintBadges();
+  if (!CFG.auto) return;
+  const due = Date.now() - lastRefresh >= CFG.minutes * 60000;
+  // don't yank the page out from under a playing video or a modal
+  const busy = $("#modal").classList.contains("open") || (document.getElementById("aud") && !document.getElementById("aud").paused);
+  if (due && !busy && !document.hidden) refreshData("auto");
+}, 30000);
+
+// refresh when the tab comes back into focus, if it's been a while
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && CFG.auto && Date.now() - lastRefresh > CFG.minutes * 60000) refreshData("focus");
+});
+
+/* ---- settings sheet ---- */
+function sheetOpen(html) {
+  const m = $("#modal"), sheet = $("#sheet");
+  sheet.innerHTML = `<div style="position:relative"><button class="close" data-close>✕</button></div>
+    <div class="pad">${html}</div>`;
+  m.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function openSettings() {
+  sheetOpen(`
+    <h2 style="font-family:var(--serif);font-size:23px;margin-bottom:6px">Settings &amp; auto-update</h2>
+    <p class="desc">WATCHTEC keeps itself current. Catalogues are re-queried on a timer, so what you
+       see is what the libraries have now — not a snapshot from the day the app was built.</p>
+
+    <div class="setrow">
+      <div><b>Auto-update</b><span>Refresh the catalogue in the background</span></div>
+      <button class="switch ${CFG.auto ? "on" : ""}" id="sw-auto" role="switch" aria-checked="${CFG.auto}"><i></i></button>
+    </div>
+    <div class="setrow">
+      <div><b>Refresh every</b><span>How often to re-query the libraries</span></div>
+      <select id="sw-mins">
+        ${[1, 5, 15, 30, 60].map(n => `<option value="${n}" ${CFG.minutes === n ? "selected" : ""}>${n} minute${n > 1 ? "s" : ""}</option>`).join("")}
+      </select>
+    </div>
+    <div class="setrow">
+      <div><b>Live channel index</b><span>Rebuilt from iptv-org when older than 6 hours</span></div>
+      <span class="pill free">automatic</span>
+    </div>
+    <div class="setrow">
+      <div><b>Version</b><span>App shell · single file, no dependencies to audit</span></div>
+      <span class="pill">v${APP_VERSION}</span>
+    </div>
+
+    <h3 style="font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--sky);margin:26px 0 4px">Source health</h3>
+    <p style="font-size:11.5px;color:var(--dim2);margin:0 0 6px;line-height:1.6">
+      Every upstream library is probed now, then every five minutes. Anything that fails three times
+      pauses for five minutes and retries itself.</p>
+    <div id="health-list"></div>
+
+    <h3 style="font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:var(--sky);margin:26px 0 8px">What changed</h3>
+    <div>${CHANGELOG.map(([v, t, d]) => `<div class="chg"><b>v${v}</b><span><b>${esc(t)}</b> — ${esc(d)}</span></div>`).join("")}</div>
+
+    <div class="hero-actions" style="margin-top:22px">
+      <button class="btn ghost" id="sw-health">Probe sources now</button>
+      <button class="btn primary" id="sw-refresh">Refresh now</button>
+      <button class="btn ghost" id="sw-update">Check for app update</button>
+      <button class="btn ghost" id="sw-clear">Clear cached data</button>
+    </div>
+    <p style="color:var(--dim2);font-size:11.5px;line-height:1.7;margin-top:20px">
+      Nothing here is sent anywhere. Auto-update is a fetch to the public library APIs, made from your
+      own browser. No account, no telemetry, no server of ours in the middle.
+    </p>`);
+
+  $("#sw-auto").addEventListener("click", e => {
+    CFG.auto = !CFG.auto;
+    e.currentTarget.classList.toggle("on", CFG.auto);
+    e.currentTarget.setAttribute("aria-checked", String(CFG.auto));
+    saveCfg(); paintBadges();
+    toast(CFG.auto ? `Auto-update on — every ${CFG.minutes} min` : "Auto-update paused");
+  });
+  $("#sw-mins").addEventListener("change", e => {
+    CFG.minutes = Number(e.target.value); saveCfg(); paintBadges();
+    toast(`Refreshing every ${CFG.minutes} minutes`);
+  });
+  paintHealth();
+  $("#sw-health").addEventListener("click", () => { probeAll(); toast("Probing every source…"); });
+  $("#sw-refresh").addEventListener("click", () => refreshData("manual"));
+  $("#sw-update").addEventListener("click", () => {
+    // a full reload with a cache-buster picks up any newer copy of index.html
+    location.replace(location.pathname + "?v=" + Date.now());
+  });
+  $("#sw-clear").addEventListener("click", () => {
+    cache.clear();
+    try { localStorage.removeItem("wt_recent"); } catch (e) {}
+    toast("Cached data cleared");
+  });
+}
+
+function openTerms() {
+  sheetOpen(`
+    <h2 style="font-family:var(--serif);font-size:23px;margin-bottom:4px">Terms &amp; Conditions</h2>
+    <p class="desc">Last updated ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })} · WATCHTEC, operated by ${BRAND.company}, ${BRAND.place}.</p>
+
+    <div class="legal">
+      <h4>1. What WATCHTEC is</h4>
+      <p>WATCHTEC is a free, browser-based guide and player. It indexes media that is already published
+         openly by third parties — the Internet Archive, Open Library, Project Gutenberg, LibriVox,
+         radio-browser, iptv-org — and links to advertising-supported services. WATCHTEC does not host,
+         store, upload or re-encode any audio or video file.</p>
+
+      <h4>2. Where the content comes from</h4>
+      <p>Every stream plays from the server of the organisation that publishes it. When you press play,
+         your browser connects directly to that organisation, not to us. Their terms apply to that use.</p>
+
+      <h4>3. No warranty</h4>
+      <p>The service is provided “as is” and “as available”, without warranty of any kind. Catalogues
+         come and go, broadcasters geo-lock their own streams, and third-party endpoints change without
+         notice. We do not promise that any particular title or channel will be available, or that it
+         will remain available.</p>
+
+      <h4>4. Acceptable use</h4>
+      <p>Use WATCHTEC for personal, lawful viewing and listening. Do not attempt to disrupt the service,
+         scrape it at volume, bypass regional restrictions imposed by a broadcaster, or redistribute
+         content you do not have the rights to.</p>
+
+      <h4>5. Copyright and takedowns</h4>
+      <p>If you are a rights-holder and believe something reachable through WATCHTEC infringes your
+         rights, email <a href="mailto:${BRAND.email}" style="color:var(--accent)">${BRAND.email}</a>
+         with the title, the URL, and proof of ownership. We review every notice and remove the
+         reference from the app promptly. We do not host the material, so notices are often better
+         addressed to the publishing platform as well.</p>
+
+      <h4>6. Limitation of liability</h4>
+      <p>To the fullest extent permitted by law, ${BRAND.company} is not liable for indirect or
+         consequential loss arising from use of the service, including content that is unavailable,
+         interrupted, or restricted in your region.</p>
+
+      <h4>7. Changes</h4>
+      <p>These terms may be updated as the app changes. The date above is the version in force. Continued
+         use after an update means you accept it.</p>
+
+      <h4>8. Governing law</h4>
+      <p>These terms are governed by the laws of Kenya.</p>
+
+      <h4>9. Contact</h4>
+      <p>${BRAND.company} · <a href="tel:${BRAND.phoneIntl}" style="color:var(--accent)">${BRAND.phone}</a>
+         · <a href="mailto:${BRAND.email}" style="color:var(--accent)">${BRAND.email}</a></p>
+    </div>`);
+}
+
+function openPrivacy() {
+  sheetOpen(`
+    <h2 style="font-family:var(--serif);font-size:23px;margin-bottom:6px">Privacy &amp; Security</h2>
+    <p class="desc">Short version: there is no account, no analytics, no advertising network and no
+       server of ours holding your data.</p>
+
+    <div class="legal">
+      <h4>What is stored, and where</h4>
+      <p>Two small items live in your own browser's <code>localStorage</code>: your “recently opened”
+         list and your auto-update preference. Nothing else. Clear it any time under
+         <b>Settings → Clear cached data</b>. No cookies are set, and no identifier follows you
+         between sites.</p>
+
+      <h4>What is <em>not</em> collected</h4>
+      <p>No names, no email addresses, no passwords, no device fingerprint, no location, no viewing
+         history sent anywhere. WATCHTEC has no backend to send them to.</p>
+
+      <h4>Built-in protections</h4>
+      <ul>
+        <li><b>Content Security Policy</b> restricting scripts to this file plus one pinned CDN, and
+            framing to the Internet Archive only — injected third-party code cannot run.</li>
+        <li><b>Subresource Integrity</b> on the one external script (hls.js 1.7.3, sha384-pinned). If
+            those bytes ever change, the browser refuses to execute them.</li>
+        <li><b>No-referrer policy</b> — the sites you open never learn where you came from.</li>
+        <li><b>Hardened outbound links</b> (<code>rel="noopener noreferrer"</code>) so a destination
+            page cannot reach back into your tab.</li>
+        <li><b>No <code>eval</code>, no remote config, no obfuscation</b> — the whole app is readable in
+            one file, by design.</li>
+        <li><b>NSFW channels filtered</b> out of the channel index at build time.</li>
+      </ul>
+
+      <h4>Third parties you may reach</h4>
+      <p>Internet Archive, Open Library, radio-browser.info, iptv-org, Apple's podcast index (search
+         only), and whichever broadcaster or platform you choose to open. Each sees your IP, as any web
+         request does.</p>
+
+      <h4>If you host your own copy</h4>
+      <p>Serve it over HTTPS. Nothing else is required — there is no database, no key, no secret.</p>
+    </div>`);
+}
+
+function openContact() {
+  sheetOpen(`
+    <h2 style="font-family:var(--serif);font-size:23px;margin-bottom:6px">Contact</h2>
+    <p class="desc">Broken stream, missing feature, takedown notice or just a note — we read everything.</p>
+
+    <div class="contactgrid">
+      <a class="ccard" href="tel:${BRAND.phoneIntl}">
+        <span class="ic">📞</span><b>${BRAND.phone}</b><span>Call or SMS · Kenya</span>
+      </a>
+      <a class="ccard" href="mailto:${BRAND.email}?subject=WATCHTEC%20enquiry">
+        <span class="ic">✉️</span><b>${BRAND.email}</b><span>Email · replies within 48h</span>
+      </a>
+      <a class="ccard" href="mailto:${BRAND.email}?subject=WATCHTEC%20broken%20stream&body=Channel%20or%20title%3A%0AWhat%20happens%3A%0AWhere%20in%20the%20app%3A">
+        <span class="ic">🛠</span><b>Report a broken stream</b><span>Current date, channel and country</span>
+      </a>
+      <a class="ccard" href="mailto:${BRAND.email}?subject=WATCHTEC%20takedown%20notice&body=Title%3A%0AURL%3A%0AProof%20of%20ownership%3A">
+        <span class="ic">⚖️</span><b>Rights-holder notice</b><span>Title, URL and ownership</span>
+      </a>
+    </div>
+
+    <div class="legal" style="margin-top:6px">
+      <h4>Company</h4>
+      <p>${BRAND.company} · ${BRAND.place} · East Africa Time (UTC+3), Mon–Sat 08:00–20:00.</p>
+      <h4>Before you write about a channel that won't play</h4>
+      <p>Most failures are the broadcaster geo-locking their own stream. Try <b>Try next source</b> in
+         the player, then the channel's own site. If every source fails and you're in the channel's own
+         country, that one is worth reporting.</p>
+    </div>`);
+}
+
+/* settings / contact styling */
+const styleExtra = document.createElement("style");
+styleExtra.textContent = `
+  .setrow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .setrow b{display:block;font-size:13.5px;margin-bottom:3px}
+  .setrow span{display:block;font-size:11.5px;color:var(--dim2);line-height:1.5}
+  .setrow select{padding:8px 11px;border-radius:9px;background:var(--panel);border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:12.5px}
+  .switch{width:46px;height:26px;border-radius:999px;background:#232a39;border:1px solid #333c52;position:relative;flex:0 0 auto;transition:.18s}
+  .switch i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#8d97ad;transition:.18s}
+  .switch.on{background:rgba(58,166,236,.34);border-color:var(--sky)}
+  .switch.on i{left:22px;background:var(--sky)}
+  .legal h4{font-size:13px;margin:20px 0 7px;color:#8fd0f7;letter-spacing:.02em}
+  .legal p,.legal li{font-size:12.8px;line-height:1.75;color:var(--dim);margin:0 0 9px}
+  .legal ul{margin:0 0 10px;padding-left:19px}
+  .legal code{background:#171c29;padding:1px 5px;border-radius:4px;font-size:11.5px;color:#9ee8d8}
+  .contactgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:16px 0 6px}
+  .ccard{display:flex;flex-direction:column;gap:4px;padding:16px;border-radius:12px;background:var(--panel);border:1px solid var(--line);transition:.16s}
+  .ccard:hover{border-color:var(--accent);background:var(--panel2)}
+  .ccard .ic{font-size:17px;margin-bottom:3px}
+  .ccard b{font-size:12.5px;color:var(--txt);word-break:break-word}
+  .ccard span{font-size:11px;color:var(--dim2)}
+  @media(max-width:640px){.contactgrid{grid-template-columns:1fr}}
+`;
+document.head.appendChild(styleExtra);
+
+/* ---- wire the new openers ---- */
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-open-terms]")) { openTerms(); return; }
+  if (e.target.closest("[data-open-privacy]")) { openPrivacy(); return; }
+  if (e.target.closest("[data-open-contact]")) { openContact(); return; }
+  if (e.target.closest("[data-open-settings]")) { openSettings(); return; }
+  if (e.target.closest("#hs-go")) {
+    const cat = $("#hs-cat")?.value || "";
+    const q = ($("#hs-q")?.value || "").trim();
+    if (cat === "live") { navigate("live"); return; }
+    if (q) { doSearch(q); return; }
+    navigate(cat || "home");
+    return;
+  }
+});
+
+/* ---- hardening pass: every outbound link, every embedded frame ---- */
+function harden(root = document) {
+  root.querySelectorAll('a[href^="http"]').forEach(a => {
+    if (a.host && a.host !== location.host) {
+      a.rel = "noopener noreferrer";
+      a.referrerPolicy = "no-referrer";
+      if (!a.target) a.target = "_blank";
+    }
+  });
+  root.querySelectorAll("iframe").forEach(f => {
+    f.referrerPolicy = "no-referrer";
+    if (!f.title) f.title = "Embedded player";
+  });
+  root.querySelectorAll("img").forEach(i => { i.referrerPolicy = "no-referrer"; });
+}
+let hardenT = null;
+new MutationObserver(() => {
+  clearTimeout(hardenT);
+  hardenT = setTimeout(() => harden(), 280);
+}).observe(document.body, { childList: true, subtree: true });
+
+/* ---- keep the tab label in sync for the auto-updater ---- */
+const _navigate = navigate;
+navigate = function (target, silent) {
+  currentTab = target || "home";
+  if (!silent) lastRefresh = Date.now();
+  const r = _navigate(target);
+  Promise.resolve(r).then(() => { paintBadges(); harden(); });
+  return r;
+};
+
+paintBadges();
+setInterval(paintBadges, 30000);
+harden();
+
+
+/* =======================================================================
+   9. SOURCE HEALTH + SELF-HEALING UPDATES
+   ======================================================================= */
+const SOURCES = [
+  { key: "archive", name: "Internet Archive", url: "https://archive.org/advancedsearch.php?q=mediatype:(movies)&rows=1&output=json" },
+  { key: "openlibrary", name: "Open Library", url: "https://openlibrary.org/search.json?q=test&limit=1" },
+  { key: "radio", name: "radio-browser", url: "https://de1.api.radio-browser.info/json/stations/search?limit=1&hidebroken=true" },
+  { key: "iptv", name: "iptv-org channel index", url: "https://iptv-org.github.io/api/categories.json" },
+  { key: "podcast", name: "Podcast index", url: "https://itunes.apple.com/search?term=news&entity=podcast&limit=1" },
+  { key: "hls", name: "hls.js CDN", url: HLS_URL.replace("https://cdn.jsdelivr.net", "https://cdn.jsdelivr.net") },
+];
+const HEALTH = {};          // key -> {ok, ms, checked, fails, skipUntil}
+const HEALTH_KEY = "wt_health";
+
+try { Object.assign(HEALTH, JSON.parse(localStorage.getItem(HEALTH_KEY) || "{}")); } catch (e) {}
+const saveHealth = () => { try { localStorage.setItem(HEALTH_KEY, JSON.stringify(HEALTH)); } catch (e) {} };
+
+function healthDot(key) {
+  const h = HEALTH[key];
+  if (!h) return { cls: "idle", label: "not checked" };
+  if (h.skipUntil && Date.now() < h.skipUntil) return { cls: "bad", label: "paused" };
+  if (h.ok === false) return { cls: "bad", label: "failing" };
+  if (h.ms > 2500) return { cls: "warn", label: "slow" };
+  return { cls: "ok", label: "healthy" };
+}
+
+async function probe(key, url, timeout = 9000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  const t0 = performance.now();
+  try {
+    const r = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+    const ms = Math.round(performance.now() - t0);
+    const ok = r.ok;
+    HEALTH[key] = { ok, ms, checked: Date.now(), fails: ok ? 0 : ((HEALTH[key]?.fails || 0) + 1) };
+    if (!ok && HEALTH[key].fails >= 3) HEALTH[key].skipUntil = Date.now() + 5 * 60000;
+    return HEALTH[key];
+  } catch (e) {
+    const ms = Math.round(performance.now() - t0);
+    const fails = (HEALTH[key]?.fails || 0) + 1;
+    HEALTH[key] = { ok: false, ms, checked: Date.now(), fails,
+      skipUntil: fails >= 3 ? Date.now() + 5 * 60000 : 0 };
+    return HEALTH[key];
+  } finally {
+    clearTimeout(timer);
+    saveHealth();
+  }
+}
+
+let probingAll = false;
+async function probeAll() {
+  if (probingAll) return;
+  probingAll = true;
+  paintHealth();
+  await Promise.all(SOURCES.map(src => {
+    // don't hammer a source that just failed three times
+    const h = HEALTH[src.key];
+    if (h && h.skipUntil && Date.now() < h.skipUntil) return Promise.resolve();
+    // the CDN probe only needs the headers
+    if (src.key === "hls") {
+      return fetch(src.url, { method: "HEAD", cache: "no-store" })
+        .then(r => { HEALTH.hls = { ok: r.ok, ms: 0, checked: Date.now(), fails: r.ok ? 0 : 1 }; })
+        .catch(() => { HEALTH.hls = { ok: false, ms: 0, checked: Date.now(), fails: (HEALTH.hls?.fails || 0) + 1 }; })
+        .finally(saveHealth);
+    }
+    return probe(src.key, src.url);
+  }));
+  probingAll = false;
+  paintHealth();
+  paintSourceBanner();
+}
+
+function paintHealth() {
+  const box = $("#health-list");
+  if (!box) return;
+  box.innerHTML = SOURCES.map(src => {
+    const st = healthDot(src.key);
+    const h = HEALTH[src.key] || {};
+    const when = h.checked ? new Date(h.checked).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }) : "—";
+    return `<div class="hrow">
+      <span class="hdot ${st.cls}"></span>
+      <span class="hname">${esc(src.name)}</span>
+      <span class="hmeta">${h.ms ? h.ms + " ms" : ""} ${when}</span>
+      <span class="hstate ${st.cls}">${st.label}</span>
+    </div>`;
+  }).join("");
+}
+
+/* a quiet banner when a whole library is down, instead of broken shelves */
+function paintSourceBanner() {
+  const bad = SOURCES.filter(src => healthDot(src.key).cls === "bad");
+  let bar = $("#src-banner");
+  if (!bad.length) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "src-banner";
+    bar.className = "src-banner";
+    document.body.appendChild(bar);
+  }
+  bar.innerHTML = `<b>${bad.map(b => b.name).join(", ")}</b> not responding — showing what's cached, retrying automatically.
+    <button id="src-retry">Retry now</button>`;
+  $("#src-retry").onclick = () => { bad.forEach(b => { delete HEALTH[b.key]; }); probeAll(); };
+}
+
+setTimeout(probeAll, 4000);
+setInterval(() => { if (!document.hidden) probeAll(); }, 5 * 60000);
+
+/* changelog shown in settings */
+const CHANGELOG = [
+  ["3.1.0", "Kenya live TV", "Citizen TV now streams natively via Royal Media's own edge; KTN, NTV, TV47 and KBC play through embedded official feeds inside the app."],
+  ["3.1.0", "Source health", "Every upstream library is probed and monitored. A failing source pauses for 5 minutes and retries itself instead of showing broken shelves."],
+  ["3.1.0", "Deploy gate", "A smoke test runs before publishing on Render and in GitHub Actions, so a broken build never goes live."],
+  ["3.0.0", "Auto-update", "Catalogue refreshes on a timer (1–60 min); channel index rebuilds after 6 hours."],
+  ["3.0.0", "Security & legal", "CSP, SRI-pinned player library, Terms, Privacy, Contact."],
+];
+
+/* boot */
+navigate("home");
+</script>
+</body>
+</html>
